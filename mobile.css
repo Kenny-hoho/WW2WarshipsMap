@@ -77,7 +77,9 @@
  #tray[data-level="1"] article{touch-action:none}
  #tray[data-level="2"] article{touch-action:pan-y}
  #tray footer section{gap:3px}
- #tray #ship{white-space:nowrap;font-size:clamp(13px,3.8vw,16px);text-overflow:ellipsis;overflow:hidden;min-width:0}
+ #tray #ship{display:flex;flex-direction:column;justify-content:center;min-height:38px;flex:none;margin-inline:4px;white-space:nowrap;font-size:clamp(13px,3.8vw,16px);line-height:1.2}
+ #tray #ship span{color:var(--gold);font:12px/1.2 Georgia,serif;letter-spacing:1px;margin-top:2px}
+ #tray #count{flex:none;white-space:nowrap;font:14px/1.2 Georgia,serif;font-variant-numeric:tabular-nums}
  #tray footer section button{flex:none}
  #tray :is(#prev,#next){width:34px}
  body[data-mode="0"] :is(#speed,#follow){display:block;height:36px;width:38px;font:13px "Microsoft YaHei";color:#b5c9d1}
@@ -86,7 +88,11 @@
  #tray nav:before,#tray nav:after{content:"";flex:0 0 33.3333%}
  #tray nav button{width:33.3333%;flex:0 0 33.3333%;overflow:hidden;text-overflow:ellipsis}
  #tray nav .now{color:#ffd18b}
- #tray footer{position:relative}
+ #tray footer{position:relative;-webkit-text-size-adjust:100%;text-size-adjust:100%;container-type:inline-size}
+ @container (max-width:315px){
+  #tray footer section{gap:1px}
+  #tray #ship{margin-inline:2px}
+ }
  #tray:not([data-level="0"]) footer:after{position:absolute;content:"";left:50%;bottom:3px;transform:translateX(-50%);border-bottom:5px solid var(--gold);border-inline:5px solid transparent}
  #tray[data-level="0"] footer{padding-bottom:0}
  #tray #routes{align-items:center}

@@ -40,6 +40,15 @@ function syncPhone(){
  row.innerHTML=mode!==2?'':`<button id="addShip" onclick="openTeam()">＋ 添加</button>`+[...team].map(id=>`
   <span style="--ink:${colors[id]}"><button data-route="${id}" aria-pressed="${focusRoute===id}" onclick="highlightRoute(${id})">${fleet[id][0]}</button>${team.size>1?`<button aria-label="移除${fleet[id][0]}" onclick="toggleShip(${id})">×</button>`:''}</span>`).join('')
  playbackUI()
+ if(!mode){
+  const [name,,code]=fleet[selected]
+  $('#ship').textContent=name
+  if(code){
+   const number=document.createElement('span')
+   number.textContent=code
+   $('#ship').append(number)
+  }
+ }
  $('#ship').title='展开或收起详情'
  $('#ship').onclick=()=>snap(sheetLevel?0:1)
  alignTime()
@@ -70,6 +79,7 @@ function phoneLayout(){
   main.append(card,foot)
   tray.remove()
   $('header').append($('#help'))
+  if(!mode)$('#ship').textContent=fleet[selected][0]+' '+fleet[selected][2]
   if(card.querySelector('figure img'))card.querySelector('figure').outerHTML=scene(selected)
   $('#ship').onclick=null;$('#ship').removeAttribute('title')
   focusRoute=-1;clearMapInput()
@@ -96,6 +106,17 @@ function openTeam(){
 }
 function closeTeam(){$('aside').classList.remove('open')}
 
+function dragPanel(d,y,time){
+ d.v=(y-d.prev)/Math.max(1,time-d.time)
+ d.time=time;d.prev=y
+ if(!sideView())tray.style.height=Math.max(70,Math.min(main.clientHeight,d.height+d.y-y))+'px'
+}
+function releasePanel(d,time){
+ const dy=d.y-d.prev
+ const step=Math.abs(dy)>main.clientHeight*.55?2:
+  Math.abs(dy)>42||Math.abs(d.v)>.42&&time-d.time<100?1:0
+ snap(Math.max(0,Math.min(2,sheetLevel+Math.sign(dy)*step)))
+}
 function setupSheet(){
  const grip=tray.querySelector('#grip')
  grip.onclick=()=>snap(sheetLevel===2?1:sheetLevel+1)
@@ -119,19 +140,14 @@ function setupSheet(){
    d.drag=true
   }
   if(e.cancelable)e.preventDefault()
-  d.v=(y-d.prev)/Math.max(1,e.timeStamp-d.time)
-  d.time=e.timeStamp;d.prev=y
-  if(!sideView())tray.style.height=Math.max(70,Math.min(main.clientHeight,d.height-dy))+'px'
+  dragPanel(d,y,e.timeStamp)
  },{passive:false})
  tray.addEventListener('touchend',e=>{
   const d=dragSheet
   dragSheet=null
   if(!d?.drag)return
   if(e.cancelable)e.preventDefault()
-  const dy=d.y-d.prev
-  const step=Math.abs(dy)>main.clientHeight*.55?2:
-   Math.abs(dy)>42||Math.abs(d.v)>.42&&e.timeStamp-d.time<100?1:0
-  snap(Math.max(0,Math.min(2,sheetLevel+Math.sign(dy)*step)))
+  releasePanel(d,e.timeStamp)
  },{passive:false})
  tray.addEventListener('touchcancel',()=>{if(dragSheet)snap(sheetLevel);dragSheet=null})
 }
@@ -151,21 +167,33 @@ function setupTimeline(){
   suppressClick=false
   // Stop the previous snap immediately if the user swipes again.
   nav.scrollTo({left:nav.scrollLeft,behavior:'instant'})
-  drag={x:e.clientX,left:nav.scrollLeft,time:e.timeStamp,active:false}
+  drag={x:e.clientX,y:e.clientY,prev:e.clientY,height:tray.offsetHeight,
+   left:nav.scrollLeft,time:e.timeStamp,axis:null}
  })
  nav.addEventListener('pointermove',e=>{
   if(!drag||!e.isPrimary)return
   const dx=drag.x-e.clientX
-  if(!drag.active&&Math.abs(dx)<4)return
-  if(!drag.active)nav.setPointerCapture(e.pointerId)
-  drag.active=true
+  if(!drag.axis){
+   const dy=drag.y-e.clientY
+   if(Math.max(Math.abs(dx),Math.abs(dy))<7)return
+   // Lock once, favoring the drawer when a vertical swipe drifts sideways.
+   drag.axis=Math.abs(dx)>Math.abs(dy)*1.15?'x':'y'
+   nav.setPointerCapture(e.pointerId)
+  }
+  if(drag.axis==='y')return dragPanel(drag,e.clientY,e.timeStamp)
   nav.scrollLeft=drag.left+dx*1.2
  })
  nav.addEventListener('pointerup',e=>{
   if(!drag||!e.isPrimary)return
-  const {active,x,time,left}=drag
+  const finished=drag
+  const {axis,x,time,left}=finished
   drag=null
-  if(!active){
+  if(axis==='y'){
+   suppressClick=true
+   releasePanel(finished,e.timeStamp)
+   return
+  }
+  if(!axis){
    const item=e.target.closest('[data-event]')
    if(e.pointerType==='touch'&&item){
     suppressClick=true
@@ -192,7 +220,11 @@ function setupTimeline(){
    nav.scrollTo({left:destination,behavior:'smooth'})
   }
  })
- nav.onpointercancel=()=>{drag=null;alignTime()}
+ nav.onpointercancel=()=>{
+  if(drag?.axis==='y')snap(sheetLevel)
+  else alignTime()
+  drag=null
+ }
 }
 
 let fingers=new Map(),gesture,panFrame,lastTap
