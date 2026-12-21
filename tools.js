@@ -83,6 +83,7 @@ function initExplore(){
  $('#scaleBar').onclick=()=>{nautical=!nautical;scheduleDraw()}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&measuring)measure(false)})
  canvas.addEventListener('pointerdown',e=>{
+  if(mobile())return
   down=measuring&&e.isPrimary?[e.clientX,e.clientY]:null
  })
  canvas.addEventListener('pointermove',e=>{
@@ -91,7 +92,7 @@ function initExplore(){
  })
  canvas.addEventListener('pointerleave',()=>{cursor=null;scheduleDraw()})
  canvas.addEventListener('pointerup',e=>{
-  if(!down||!measuring)return
+  if(mobile()||!down||!measuring)return
   down=null
   if(points.length===2)points=[]
   points.push(locationAt(e.offsetX,e.offsetY));measure(true,false)

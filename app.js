@@ -97,7 +97,7 @@ function drawCoast(cx,cy){
  },140)
 }
 let selected=0,index=3,lon=175,lat=15,scale,w,h,available,timer,anim,paused=false
-const events=()=>mode?grouped:fleet[selected][6],place=i=>places[events()[i][0]],mobile=()=>innerWidth<=740
+const events=()=>mode?grouped:fleet[selected][6],place=i=>places[events()[i][0]],mobile=()=>phoneQuery.matches
 const wrap=x=>((x+540)%360+360)%360-180
 const layers=[...document.querySelectorAll('#panel input')]
 const noise=document.createElement('canvas');noise.width=noise.height=200
@@ -105,8 +105,12 @@ const ocean=document.createElement('canvas')
 let n=noise.getContext('2d')
 for(let i=0;i<40000;i++){n.fillStyle='rgba(192,226,224,'+Math.random()*.055+')';n.fillRect(i%200,i/200|0,1,1)}
 function resize(){
- w=main.clientWidth;h=mobile()&&tray.isConnected?Math.max(160,tray.offsetTop):$('footer').offsetTop;available=w-(card.hidden||mobile()?0:card.offsetWidth+25)
- if(mobile())main.style.setProperty("--map-height",h+"px")
+ const phone=mobile()&&tray.isConnected
+ const side=phone&&sideView()
+ w=side&&sheetLevel===1?tray.offsetLeft:main.clientWidth
+ h=phone?(side&&sheetLevel!==0?main.clientHeight:Math.max(120,tray.offsetTop)):$('footer').offsetTop
+ available=w-(card.hidden||mobile()?0:card.offsetWidth+25)
+ if(mobile()){main.style.setProperty("--map-height",h+"px");main.style.setProperty("--map-width",w+"px")}
  let r=Math.min(devicePixelRatio,2)
  if(canvas.width===Math.floor(w*r)&&canvas.height===Math.floor(h*r))return
  canvas.width=w*r;canvas.height=h*r;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(r,0,0,r,0,0)
@@ -198,6 +202,7 @@ function draw(){
  drawNames(c,boxes,eventNames)
 }
 function move(x,y,s,smooth=true){
+ cancelPan()
  cancelAnimationFrame(anim)
  let start=performance.now(),a=lon,b=lat,d=scale||s
  function tick(t){let k=smooth?d3.easeCubicInOut(Math.min(1,Math.max(0,(t-start)/520))):1
@@ -235,7 +240,6 @@ function details(profile=false){
  phonePhoto()
 }
 function render(profile=false){
- if(mobile()&&sheetLevel===0&&!timer)snap(1,false)
  hideTip()
  if(mode)modeDetails()
  else details(profile)
@@ -253,11 +257,12 @@ function render(profile=false){
  syncPhone();resize()
 }
 function choose(i,key){
+ if(mobile()&&!sheetLevel)snap(1,false)
  stop();setMode(0);selected=i;index=key?events().findIndex(e=>e[0]===key):0
  $('aside').classList.remove('open');render(!key);if(key)center();else fit()
 }
 function center(){let [x,y]=place(index);move(x,y,Math.max(scale,Math.min(available/88,11)))}
-function go(i,auto=false){if(mobile()&&sheetLevel===2)snap(1,false);if(!auto)stop();index=(i+events().length)%events().length;render();center()}
+function go(i){stop();index=(i+events().length)%events().length;render();center()}
 function closeCard(){if(mobile())return snap(0);stop();card.hidden=true;resize();draw()}
 $('#prev').onclick=()=>go(index-1)
 $('#next').onclick=()=>go(index+1)
@@ -268,13 +273,14 @@ $('#help').onclick=()=>$('dialog').showModal()
 $('#panel').onchange=draw
 document.addEventListener('click',e=>{if(!e.target.closest('#layers,#panel'))$('#panel').hidden=true})
 function zoom(f,x=available/2,y=project(lon,lat)[1]){
+ cancelPan()
  cancelAnimationFrame(anim)
  let s=Math.max(minScale(),Math.min(480,scale*f))
  lon=wrap(lon+(x-available/2)*(1/scale-1/s));lat-=(y-anchorY())*(1/scale-1/s);scale=s;scheduleDraw()
 }
 canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)}
 let touches=new Map()
-canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)}
+canvas.onpointerdown=e=>{if(mobile())return;canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)}
 canvas.onlostpointercapture=e=>touches.delete(e.pointerId)
 canvas.onpointermove=e=>{
  let old=touches.get(e.pointerId);if(!old)return
@@ -284,7 +290,7 @@ canvas.onpointermove=e=>{
  else{lon=wrap(lon-(e.clientX-old.clientX)/scale);lat+=(e.clientY-old.clientY)/scale;scheduleDraw()}
  touches.set(e.pointerId,e)
 }
-;[...$('#controls').children].forEach((b,i)=>b.onclick=[()=>zoom(1.4),()=>zoom(1/1.4),center,()=>fit()][i])
+;[...$('#controls').children].forEach((b,i)=>b.onclick=[()=>zoom(1.4),()=>zoom(1/1.4),center,()=>{if(mobile())freeView();fit()}][i])
 window.onresize=()=>{if(mobile()!==tray.isConnected)phoneLayout();resize();draw();alignTime()}
 function openMapLink(){
  const link=location.hash.slice(1)

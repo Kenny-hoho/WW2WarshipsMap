@@ -1,4 +1,4 @@
-const phoneQuery=matchMedia('(max-width:740px)')
+const phoneQuery=matchMedia('(max-width:740px), (pointer:coarse) and (orientation:landscape) and (max-height:550px) and (max-width:1100px)')
 const tray=document.createElement('div')
 tray.id='tray'
 tray.innerHTML=`<button id="grip" aria-label="拖动或点按切换详情高度"></button><div id="routes"></div>`
@@ -7,10 +7,17 @@ let sheetLevel=1,focusRoute=-1,routePaths=[],dragSheet=null
 const routeCtx=document.createElement('canvas').getContext('2d')
 function snap(level,paint=true){
  sheetLevel=level
+ const previous=tray.getBoundingClientRect().top
  tray.dataset.level=level
  tray.style.removeProperty('height')
  tray.querySelector('#grip').setAttribute('aria-label',['展开事件详情','全屏查看详情','返回半屏地图'][level])
- if(paint){resize();draw();alignTime()}
+ if(paint){
+  if(!sideView()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const dy=previous-tray.getBoundingClientRect().top
+   if(dy)tray.animate([{translate:'0 '+dy+'px'},{translate:'0 0'}],{duration:190,easing:'ease-out'})
+  }
+  resize();draw();alignTime()
+ }
 }
 function alignTime(){
  const item=nav.children[index]
@@ -30,7 +37,9 @@ function syncPhone(){
  if(!team.has(focusRoute)||mode!==2)focusRoute=-1
  const row=$('#routes')
  row.hidden=mode!==2
- row.innerHTML=mode!==2?'':[...team].map(id=>`<button data-route="${id}" aria-pressed="${focusRoute===id}" style="--ink:${colors[id]}" onclick="highlightRoute(${id})">${fleet[id][0]}</button>`).join('')
+ row.innerHTML=mode!==2?'':`<button id="addShip" onclick="openTeam()">＋ 添加</button>`+[...team].map(id=>`
+  <span style="--ink:${colors[id]}"><button data-route="${id}" aria-pressed="${focusRoute===id}" onclick="highlightRoute(${id})">${fleet[id][0]}</button>${team.size>1?`<button aria-label="移除${fleet[id][0]}" onclick="toggleShip(${id})">×</button>`:''}</span>`).join('')
+ playbackUI()
  $('#ship').title='展开或收起详情'
  $('#ship').onclick=()=>snap(sheetLevel?0:1)
  alignTime()
@@ -46,71 +55,209 @@ function highlightRoute(id){
 function phoneLayout(){
  $('aside').classList.remove('open')
  if(mobile()){
+  if(!$('#speed')){
+   $('#ship').insertAdjacentHTML('afterend','<button id="speed" aria-label="播放速度" onclick="changeSpeed()">1×</button><button id="follow" onclick="toggleFollow()">跟随</button>')
+   $('aside section').insertAdjacentHTML('beforeend','<button id="finishTeam" onclick="closeTeam()">完成</button>')
+  }
   main.append(tray)
   tray.append(foot,card)
   $('aside section').append($('#help'))
-  if(card.hidden){card.hidden=false;sheetLevel=0}
+  if(card.hidden){card.hidden=false;sheetLevel=1}
   snap(sheetLevel,false)
   syncPhone();phonePhoto()
  }else if(tray.isConnected){
+  $('#speed').remove();$('#follow').remove();$('#finishTeam').remove()
   main.append(card,foot)
   tray.remove()
   $('header').append($('#help'))
   if(card.querySelector('figure img'))card.querySelector('figure').outerHTML=scene(selected)
   $('#ship').onclick=null;$('#ship').removeAttribute('title')
-  focusRoute=-1
+  focusRoute=-1;clearMapInput()
  }
 }
 function initMobile(){
  foot=$('footer')
+ setupTimeline()
+ setupMap()
+ setupSheet()
  phoneLayout()
  phoneQuery.addEventListener('change',()=>{phoneLayout();resize();draw()})
- const grip=tray.querySelector('#grip')
- // Prevent a synthetic tap from landing on newly revealed content after snap.
- grip.addEventListener('touchstart',e=>e.preventDefault(),{passive:false})
- grip.onpointerdown=e=>{
-  if(!e.isPrimary)return
-  grip.setPointerCapture(e.pointerId)
-  dragSheet={y:e.clientY,height:tray.offsetHeight}
- }
- grip.onpointermove=e=>{
-  if(!dragSheet||!e.isPrimary)return
-  tray.style.height=Math.min(main.clientHeight,Math.max(66,dragSheet.height+dragSheet.y-e.clientY))+'px'
- }
- grip.onpointerup=e=>{
-  if(!dragSheet||!e.isPrimary)return
-  const delta=dragSheet.y-e.clientY
-  dragSheet=null
-  const next=Math.abs(delta)<7?(sheetLevel===2?1:sheetLevel+1):
-   Math.abs(delta)<24?sheetLevel:Math.abs(delta)>main.clientHeight*.48?(delta>0?2:0):sheetLevel+Math.sign(delta)
-  snap(Math.max(0,Math.min(2,next)))
- }
- grip.onpointercancel=()=>{dragSheet=null;snap(sheetLevel)}
- grip.onclick=e=>{if(!e.detail)snap(sheetLevel===2?1:sheetLevel+1)}
- let tap
- canvas.addEventListener('pointerdown',e=>{
-  tap=mobile()&&mode===2&&e.isPrimary&&!measuring&&layers[0].checked?[e.offsetX,e.offsetY]:null
- })
- canvas.addEventListener('pointermove',e=>{
-  if(tap&&Math.hypot(e.offsetX-tap[0],e.offsetY-tap[1])>7)tap=null
- })
- canvas.addEventListener('pointerup',e=>{
-  if(!tap)return
-  tap=null
-  for(const width of [6,14,24]){
-   routeCtx.lineWidth=width
-   const hit=routePaths.find(([id,path])=>routeCtx.isPointInStroke(path,e.offsetX,e.offsetY))
-   if(hit){highlightRoute(hit[0]);return}
-  }
-  if(focusRoute!==-1)highlightRoute(focusRoute)
- })
+
  document.addEventListener('click',e=>{
   if(!mobile())return
-  if(!e.target.closest('aside,#menu')||e.target.closest('#modes'))$('aside').classList.remove('open')
+  if(!e.target.closest('aside,#menu'))closeTeam()
  },true)
  $('#panel').addEventListener('change',()=>{if(mobile()&&!layers[0].checked&&focusRoute!==-1)highlightRoute(focusRoute)})
- tray.addEventListener('click',e=>{
-  if(mobile()&&e.target.closest('#play')&&sheetLevel===2)snap(1)
+}
+function sideView(){return mobile()&&innerWidth>innerHeight&&innerHeight<=550}
+function openTeam(){
+ $('#query').value='';list()
+ $('aside').classList.add('open')
+}
+function closeTeam(){$('aside').classList.remove('open')}
+
+function setupSheet(){
+ const grip=tray.querySelector('#grip')
+ grip.onclick=()=>snap(sheetLevel===2?1:sheetLevel+1)
+ // The header is draggable. Full-page text keeps native scrolling until it reaches the top.
+ tray.addEventListener('touchstart',e=>{
+  dragSheet=null
+  if(e.touches.length!==1||e.target.closest('#routes,nav'))return
+  const y=e.touches[0].clientY
+  dragSheet={x:e.touches[0].clientX,y,prev:y,time:e.timeStamp,height:tray.offsetHeight,
+   body:!!e.target.closest('article .content,figure'),drag:false,v:0}
+ },{passive:true})
+ tray.addEventListener('touchmove',e=>{
+  const d=dragSheet
+  if(!d)return
+  if(e.touches.length!==1){dragSheet=null;snap(sheetLevel);return}
+  const y=e.touches[0].clientY,dy=y-d.y
+  if(!d.drag){
+   if(Math.abs(dy)<7)return
+   if(Math.abs(e.touches[0].clientX-d.x)>Math.abs(dy)||
+     (d.body&&sheetLevel===2&&(card.scrollTop>1||dy<0))){dragSheet=null;return}
+   d.drag=true
+  }
+  if(e.cancelable)e.preventDefault()
+  d.v=(y-d.prev)/Math.max(1,e.timeStamp-d.time)
+  d.time=e.timeStamp;d.prev=y
+  if(!sideView())tray.style.height=Math.max(70,Math.min(main.clientHeight,d.height-dy))+'px'
+ },{passive:false})
+ tray.addEventListener('touchend',e=>{
+  const d=dragSheet
+  dragSheet=null
+  if(!d?.drag)return
+  if(e.cancelable)e.preventDefault()
+  const dy=d.y-d.prev
+  const step=Math.abs(dy)>main.clientHeight*.55?2:
+   Math.abs(dy)>42||Math.abs(d.v)>.42&&e.timeStamp-d.time<100?1:0
+  snap(Math.max(0,Math.min(2,sheetLevel+Math.sign(dy)*step)))
+ },{passive:false})
+ tray.addEventListener('touchcancel',()=>{if(dragSheet)snap(sheetLevel);dragSheet=null})
+}
+
+function setupTimeline(){
+ let drag
+ nav.addEventListener('pointerdown',e=>{
+  if(!mobile()||!e.isPrimary)return
+  drag={x:e.clientX,left:nav.scrollLeft,active:false}
  })
+ nav.addEventListener('pointermove',e=>{
+  if(!drag||!e.isPrimary)return
+  const dx=drag.x-e.clientX
+  if(!drag.active&&Math.abs(dx)<6)return
+  nav.setPointerCapture(e.pointerId)
+  drag.active=true
+  nav.scrollLeft=drag.left+dx
+ })
+ nav.addEventListener('pointerup',e=>{
+  if(!drag||!e.isPrimary)return
+  const moved=drag.active
+  drag=null
+  if(!moved)return
+  const center=nav.scrollLeft+nav.clientWidth/2
+  const target=d3.leastIndex([...nav.children],b=>Math.abs(b.offsetLeft+b.offsetWidth/2-center))
+  if(target!==index)go(target)
+  else alignTime()
+ })
+ nav.onpointercancel=()=>{drag=null;alignTime()}
+}
+
+let fingers=new Map(),gesture,panFrame,lastTap
+function cancelPan(){cancelAnimationFrame(panFrame);panFrame=null}
+function clearMapInput(){cancelPan();clearTimeout(lastTap?.action);gesture=null;lastTap=null;fingers.clear()}
+function momentum(vx,vy){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ let prev=performance.now()
+ function tick(t){
+  const dt=Math.min(34,t-prev);prev=t
+  lon=wrap(lon-vx*dt/scale);lat+=vy*dt/scale
+  draw()
+  const decay=Math.exp(-dt/165)
+  vx*=decay;vy*=decay
+  if(Math.hypot(vx,vy)>.025)panFrame=requestAnimationFrame(tick)
+ }
+ panFrame=requestAnimationFrame(tick)
+}
+function routeAt(x,y){
+ if(mode!==2||!layers[0].checked)return
+ for(const width of [6,14,24]){
+  routeCtx.lineWidth=width
+  const hit=routePaths.find(([id,path])=>routeCtx.isPointInStroke(path,x,y))
+  if(hit)return hit[0]
+ }
+}
+function mapTap(g,x,y){
+ if(measuring){
+  if(points.length===2)points=[]
+  points.push(locationAt(x,y));measure(true,false);return
+ }
+ if(g.pin!==undefined){
+  clearTimeout(lastTap?.action)
+  if(!sheetLevel)snap(1,false)
+  go(g.pin);lastTap=null;return
+ }
+ const now=performance.now()
+ if(lastTap&&now-lastTap.time<320&&Math.hypot(x-lastTap.x,y-lastTap.y)<30){
+  clearTimeout(lastTap.action);lastTap=null
+  freeView();zoom(2,x,y);return
+ }
+ clearTimeout(lastTap?.action)
+ const route=routeAt(x,y)
+ const action=setTimeout(()=>{
+  if(route!==undefined)highlightRoute(route)
+  else if(focusRoute!==-1)highlightRoute(focusRoute)
+  else if(sheetLevel===1)snap(0)
+  lastTap=null
+ },320)
+ lastTap={time:now,x,y,action}
+}
+function setupMap(){
+ // Capture the entire gesture even when a finger starts on the label of a pin.
+ const local=e=>{const r=main.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+ main.addEventListener('pointerdown',e=>{
+  if(!mobile()||!e.target.closest('canvas,.pin')||e.button!==0)return
+  cancelPan()
+  const [x,y]=local(e)
+  main.setPointerCapture(e.pointerId)
+  fingers.set(e.pointerId,[x,y])
+  if(fingers.size===1){
+   const pin=e.target.closest('.pin')
+   gesture={x,y,pin:pin?Number(pin.dataset.event):undefined,time:e.timeStamp,vx:0,vy:0,
+    dismiss:$('aside').classList.contains('open')||!$('#panel').hidden}
+  }else{clearTimeout(lastTap?.action);lastTap=null;gesture.drag=true;gesture.multi=true}
+ })
+ main.addEventListener('pointermove',e=>{
+  const old=fingers.get(e.pointerId),g=gesture
+  if(!old||!g)return
+  const [x,y]=local(e)
+  if(!g.drag&&Math.hypot(x-g.x,y-g.y)<7)return
+  g.drag=true
+  clearTimeout(lastTap?.action);lastTap=null
+  cancelAnimationFrame(anim);freeView()
+  const other=[...fingers.values()].find(p=>p!==old)
+  if(other){
+   const [ox,oy]=other
+   const ratio=Math.hypot(x-ox,y-oy)/Math.max(1,Math.hypot(old[0]-ox,old[1]-oy))
+   zoom(ratio,(old[0]+ox)/2,(old[1]+oy)/2)
+  }
+  const dx=(x-old[0])/(other?2:1),dy=(y-old[1])/(other?2:1)
+  lon=wrap(lon-dx/scale);lat+=dy/scale
+  const dt=Math.max(10,e.timeStamp-g.time)
+  g.vx=.45*g.vx+.55*dx/dt;g.vy=.45*g.vy+.55*dy/dt;g.time=e.timeStamp
+  fingers.set(e.pointerId,[x,y]);scheduleDraw()
+ })
+ main.addEventListener('pointerup',e=>{
+  if(!fingers.delete(e.pointerId)||fingers.size||!gesture)return
+  const g=gesture;gesture=null
+  if(g.dismiss||g.multi)return
+  if(!g.drag)mapTap(g,...local(e))
+  else if(e.timeStamp-g.time<80&&Math.hypot(g.vx,g.vy)>.15)momentum(g.vx,g.vy)
+ })
+ main.addEventListener('lostpointercapture',e=>{if(fingers.delete(e.pointerId)&&!fingers.size)gesture=null})
+ main.addEventListener('pointercancel',clearMapInput)
+ main.addEventListener('click',e=>{
+  if(mobile()&&e.detail&&e.target.closest('.pin'))e.stopPropagation()
+ },true)
 }
 

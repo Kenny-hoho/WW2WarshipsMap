@@ -161,22 +161,57 @@ function drawRoutes(c){
  }
  c.restore()
 }
+let playbackSpeed=1,following=true
+function playbackUI(){
+ if(!mobile())return
+ $('#speed').textContent=playbackSpeed+'×'
+ $('#follow').setAttribute('aria-pressed',following)
+ $('#follow').title=following?'关闭跟随':'跟随军舰'
+ const replay=index===events().length-1&&!timer
+ $('#play').textContent=timer?'Ⅱ':replay?'↻':'▶'
+ $('#play').title=timer?'暂停播放':replay?'重新播放':paused?'继续播放':'从当前事件播放'
+}
+function changeSpeed(){
+ playbackSpeed=playbackSpeed===4?1:playbackSpeed*2
+ if(timer)startTime=performance.now()-elapsed/playbackSpeed
+ playbackUI()
+}
+function freeView(){
+ if(mobile()&&following&&(timer||paused)){following=false;playbackUI()}
+}
+function toggleFollow(){
+ following=!following
+ if(following){
+  cancelPan();cancelAnimationFrame(anim)
+  if(progress>0&&index<events().length-1){followBoat();draw()}
+  else center()
+ }
+ playbackUI()
+}
+function followBoat(){
+ const leg=course(events()[index][0],events()[index+1][0],progress)
+ const [x,y]=segment(leg.path[leg.i],leg.path[leg.i+1])(leg.t)
+ lon=wrap(lon+(x-available/2)/scale);lat-=(y-anchorY())/scale
+}
 function stop(){
  cancelAnimationFrame(timer);timer=null;paused=false;elapsed=progress=0
  $('#play').textContent='▶';$('#play').title='播放生涯'
 }
 function sail(now){
- elapsed=now-startTime
+ elapsed=(now-startTime)*playbackSpeed
  progress=Math.max(0,Math.min(1,(elapsed-1400)/3500))
  if(elapsed>=4900){
   index++;render()
-  if(index===events().length-1){stop();center();return}
+  if(index===events().length-1){
+   stop();playbackUI()
+   if(!mobile()||following)center()
+   else draw()
+   return
+  }
   startTime=now;elapsed=progress=0;draw()
  }
  if(progress>0){
-  const leg=course(events()[index][0],events()[index+1][0],progress)
-  const [x,y]=segment(leg.path[leg.i],leg.path[leg.i+1])(leg.t)
-  lon=wrap(lon+(x-available/2)/scale);lat-=(y-anchorY())/scale
+  if(!mobile()||following){cancelAnimationFrame(anim);followBoat()}
   draw()
  }
  timer=requestAnimationFrame(sail)
@@ -187,8 +222,16 @@ function play(){
   $('#play').textContent='▶';$('#play').title='继续播放';return
  }
  if(measuring)measure(false)
- if(!paused){index=0;render();move(...place(0).slice(0,2),Math.min(12,Math.max(6,scale)))}
+ if(mobile()){
+  cancelPan();snap(0,false)
+  if(!paused){
+   if(index===events().length-1)index=0
+   render()
+   if(following)move(...place(index).slice(0,2),Math.min(12,Math.max(6,scale)))
+   else draw()
+  }else{resize();draw()}
+ }else if(!paused){index=0;render();move(...place(0).slice(0,2),Math.min(12,Math.max(6,scale)))}
  paused=false;layers[0].checked=true
  $('#play').textContent='Ⅱ';$('#play').title='暂停播放'
- startTime=performance.now()-elapsed;timer=requestAnimationFrame(sail)
+ startTime=performance.now()-elapsed/playbackSpeed;timer=requestAnimationFrame(sail)
 }

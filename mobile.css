@@ -1,4 +1,5 @@
-@media(max-width:740px){
+#speed,#follow,#finishTeam{display:none}
+@media(max-width:740px), (pointer:coarse) and (orientation:landscape) and (max-height:550px) and (max-width:1100px){
  body{--top:52px;--bottom:0px;overscroll-behavior:none}
  header{height:var(--top);padding:0 3px;gap:0}
  header h1,header>div{display:none}
@@ -69,9 +70,68 @@
  #tray[data-level="1"] nav i{margin:3px auto}
  #tray[data-level="1"] nav button:before{top:24px}
 }
-@media(max-width:740px) and (max-height:520px){
- #tray[data-level="1"]{height:68%;min-height:0}
- #tray[data-level="1"] nav{display:none}
- #controls{display:flex}
- #readout{display:none}
+
+@media(max-width:740px), (pointer:coarse) and (orientation:landscape) and (max-height:550px) and (max-width:1100px){
+ #tray{min-height:0;will-change:height}
+ #tray footer section,#tray article>section{touch-action:none;user-select:none}
+ #tray[data-level="1"] article{touch-action:none}
+ #tray[data-level="2"] article{touch-action:pan-y}
+ #tray footer section{gap:3px}
+ #tray #ship{white-space:nowrap;font-size:clamp(13px,3.8vw,16px);text-overflow:ellipsis;overflow:hidden;min-width:0}
+ #tray footer section button{flex:none}
+ #tray :is(#prev,#next){width:34px}
+ body[data-mode="0"] :is(#speed,#follow){display:block;height:36px;width:38px;font:13px "Microsoft YaHei";color:#b5c9d1}
+ #tray #follow[aria-pressed=true]{color:var(--gold);background:#e6c18217;border-radius:6px}
+ #tray nav{touch-action:none;scroll-snap-type:none;user-select:none}
+ #tray nav:before,#tray nav:after{content:"";flex:0 0 33.3333%}
+ #tray nav button{width:33.3333%;flex:0 0 33.3333%;overflow:hidden;text-overflow:ellipsis}
+ #tray nav .now{color:#ffd18b}
+ #tray footer{position:relative}
+ #tray:not([data-level="0"]) footer:after{position:absolute;content:"";left:50%;bottom:3px;transform:translateX(-50%);border-bottom:5px solid var(--gold);border-inline:5px solid transparent}
+ #tray[data-level="0"] footer{padding-bottom:0}
+ #tray #routes{align-items:center}
+ #routes span{display:flex;align-items:center;border:1px solid #ffffff38;border-radius:18px;overflow:hidden;flex:none}
+ #routes span button{padding:0 8px;border:none;border-radius:0}
+ #routes span button+button{font-size:18px;width:33px;background:#ffffff09}
+ #routes span button+button:before,#addShip:before{display:none}
+ #routes #addShip{color:var(--gold);border-color:#d7b67ba0}
+ body[data-mode="2"] #finishTeam{display:block;font-size:15px;color:var(--gold);height:42px}
+ body[data-mode="2"] aside #help{display:none}
+ #tray article>section button{white-space:nowrap}
+ .pin{touch-action:none}
+}
+@media(max-width:359px){
+ #tray footer{padding-inline:5px}
+ #tray #count{font-size:12px}
+ #tray article>section{padding-inline:6px;font-size:12px}
+ #tray #ship{font-size:12px}
+ #tray #speed{width:30px}
+}
+@media(max-width:740px) and (orientation:landscape) and (max-height:550px), (pointer:coarse) and (orientation:landscape) and (max-height:550px) and (max-width:1100px){
+ body{--top:45px}
+ header b,#legend,footer small,header>div,header h1{display:none}
+ header #modes{display:grid;grid-template-columns:repeat(3,1fr);max-width:510px;margin:auto;width:calc(100% - 100px)}
+ #tray[data-level="1"]{width:clamp(310px,41vw,410px);height:100%;left:auto;border-radius:0}
+ #tray[data-level="0"]{left:auto;width:min(100%,380px);border-radius:15px 0 0}
+ #tray[data-level="2"]{width:100%}
+ #tray article{left:0;bottom:auto}
+ #tray article figure{display:none}
+ #tray article .content h2{font-size:20px}
+ #tray footer{padding-inline:6px}
+ #tray footer section{height:38px}
+ #tray #ship{font-size:13px}
+ #tray #grip{height:18px}
+ #tray nav{padding:3px 0 7px}
+ #tray nav button{font-size:12px;min-width:0}
+ #tray nav button:before{top:25px}
+ #tray nav i{margin:3px auto}
+ #tray[data-level="2"] figure img{height:30vh}
+ #controls{left:calc(var(--map-width) - 52px);right:auto}
+ #readout{left:10px;top:auto;bottom:8px}
+ #compass{width:45px;left:6px;top:8px}
+ #pins{width:var(--map-width)}
+ #panel{top:45px;max-height:calc(100dvh - 45px);overflow:auto}
+ #distance{top:8px;left:6px;right:auto;max-width:calc(var(--map-width) - 65px)}
+ #tray[data-level="1"] article h3{margin-top:8px}
+ #tray[data-level="1"] article>section{padding-block:0}
 }
