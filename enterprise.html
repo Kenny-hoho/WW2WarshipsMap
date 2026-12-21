@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>企业号 CV-6 · 军舰档案 | 舰历海图</title>
+<link rel="stylesheet" href="cv6/archive.css">
+</head>
+<body>
+<header><div class="wrap bar"><a href="index.html" class="brand">⚓︎　舰历海图</a><span>军舰档案　 /　美国海军</span><a class="back" href="index.html#ship-0">← 返回生涯地图</a></div></header>
+<main>
+<div class="hero"><div class="wrap">
+<div class="eyebrow">US NAVY　 /　 YORKTOWN CLASS</div>
+<h1>企业号 <span>CV-6</span></h1>
+<div class="english">USS Enterprise</div>
+<div class="sub">约克城级航空母舰　 ·　1938 — 1947</div>
+<button class="photo" onclick="showPhoto(1)">◩　1939 年航拍　↗</button>
+</div></div>
+<nav aria-label="企业号档案栏目"><div class="wrap" id="tabs"></div></nav>
+<div class="wrap" id="sheet"></div>
+</main>
+<footer><div class="wrap">史料索引　 <a href="https://www.history.navy.mil/research/histories/ship-histories/danfs/e/enterprise-cv-6-vii.html">美国海军舰史辞典</a>　<a href="https://www.history.navy.mil/browse-by-topic/ships/aircraft-carriers/big-e.html">美国海军历史与遗产司令部</a>　<a href="https://www.navsource.net/archives/02/06.htm">NavSource 影像档案</a>　<a href="https://www.ibiblio.org/hyperwar/OnlineLibrary/photos/images/g30000/g32225c.htm">HyperWar</a></div></footer>
+<dialog aria-label="企业号影像查看器">
+<button class="close" aria-label="关闭" onclick="viewer.close()">×</button>
+<img id="original" alt="">
+<div class="caption"><button aria-label="上一张" onclick="showPhoto(current-1)">‹</button><div id="credit"></div><button aria-label="下一张" onclick="showPhoto(current+1)">›</button></div>
+</dialog>
+<script src="data.js"></script><script src="cv6/archive.js"></script>
+</body></html>

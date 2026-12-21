@@ -1,0 +1,194 @@
+let mode=0,grouped=[],team=new Set(),hoverShip=-1
+const colors=['#ffcc72','#69dbff','#a6efab','#ff8877','#caa2ff','#f9a9da','#59ead4']
+const shipsAt=i=>mode?grouped[i][2]:[selected]
+const namesAt=i=>shipsAt(i).map(id=>fleet[id][0]).join('、')
+function setMode(next){
+ mode=next
+ document.body.dataset.mode=mode
+ Array.from($('#modes').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))
+ $('#query').placeholder=mode===1?'搜索战役或参战军舰':'搜索舰名或舷号'
+ $('#panel input').disabled=mode===1
+ $('#legend').innerHTML=mode===2?'数字为共同参战舰数 · 各色虚线为示意航线':mode===1?'⚔︎　战役地点 · 点击查看参战记录':'<i>⚓︎</i>建造 / 驻泊　<i>⚔︎</i>战役　<i>◆</i>退役 / 沉没　<span>┄┄</span> 示意航线'
+}
+function switchMode(next){
+ if(next===mode)return
+ if(mobile())snap(1,false)
+ const key=events()[index][0]
+ $('#query').value=''
+ if(!next){
+  const ids=shipsAt(index)
+  choose(ids.includes(selected)?selected:ids[0],key);return
+ }
+ stop()
+ if(next===2&&!team.size)team=new Set([selected,0,1,3])
+ setMode(next);rebuild(key)
+}
+function rebuild(key){
+ const rows=new Map()
+ for(const id of mode===1?fleet.keys():team){
+  for(const [k,date] of fleet[id][6]){
+   const battle=places[k][3]==='战役'
+   if(mode===1&&!battle)continue
+   const uid=battle?k:k+id
+   if(!rows.has(uid))rows.set(uid,[k,date,[]])
+   rows.get(uid)[2].push(id)
+  }
+ }
+ grouped=[...rows.values()].sort((a,b)=>a[1].localeCompare(b[1]))
+ index=grouped.findIndex(e=>e[0]===key)
+ if(index<0)index=grouped.findIndex(e=>e[0]==='中')
+ if(index<0)index=0
+ render();fit()
+}
+function directory(){
+ $('aside strong').textContent=['军舰名录','战役名录','选择对比军舰'][mode]
+ $('aside small').textContent=mode===1?grouped.length+' 场':mode===2?team.size+' / '+fleet.length:fleet.length+' 艘'
+}
+function toggleShip(id){
+ const key=events()[index][0]
+ if(team.has(id)){
+  if(team.size===1)return
+  team.delete(id)
+ }else team.add(id)
+ rebuild(key)
+}
+function modeList(){
+ directory()
+ const q=$('#query').value.trim().toLowerCase()
+ const rows=mode===1?grouped.map(([k,date],i)=>{
+  const name=places[k][2]
+  return (name+namesAt(i)+date).includes(q)?
+   `<button data-event="${i}" class="${index===i?'active':''}" onclick="go(${i});$('aside').classList.remove('open')"><b>${name}</b><small>${date}　·　${shipsAt(i).length} 艘</small></button>`:''
+ }):fleet.map(([n,en,hull],id)=>{
+  if(!(n+en+hull).toLowerCase().includes(q))return ''
+  const on=team.has(id)
+  return `<button data-ship="${id}" style="--ship:${colors[id]}" aria-pressed="${on}" onclick="toggleShip(${id})" ${on&&team.size===1?'disabled':''}><b>${n}</b><small>${en}</small><i>${on?'✓':'＋'}</i></button>`
+ })
+ $('#list').innerHTML=rows.join('')||'未找到匹配记录'
+}
+function modeDetails(){
+ const [key,date,ids]=grouped[index],p=places[key]
+ card.hidden=false
+ card.innerHTML=`<section><b>${mode===2&&ids.length>1?'共同战役':p[3]}</b><div></div>已收录 ${ids.length} 艘<button title="关闭详情" onclick="closeCard()">×</button></section>
+ <div class="content records"><h2>${p[2]}</h2><em>${date}　·　${coordinate(p)}</em>
+ ${key==='中'?'<h3>战役背景</h3><p>日军试图夺取中途岛，美军提前获悉计划，在岛东北海域设伏。</p>':''}
+ ${ids.map(id=>`<section style="--ship:${colors[id]}" data-ship="${id}"><strong>${fleet[id][0]}</strong><div></div>${id===0?'<a class="archive" href="enterprise.html">完整档案 ↗</a>':''}<button onclick="choose(${id},'${key}')">查看生涯 ›</button></section><p>${fleet[id][6].find(e=>e[0]===key)[2]}</p>`).join('')}</div>`
+ card.scrollTop=0
+}
+function pinStyle(i){
+ return mode===2?'border-color:'+colors[shipsAt(i)[0]]:''
+}
+function badge(i){
+ return mode===2&&shipsAt(i).length>1?'<b>'+shipsAt(i).length+'</b>':''
+}
+let progress=0,elapsed=0,startTime=0
+function segment(a,b,bend=0){
+ const [x,y]=project(...a),dx=wrap(b[0]-a[0])*scale,dy=(a[1]-b[1])*scale
+ const length=Math.hypot(dx,dy)||1
+ const mx=-dy/length*bend,my=dx/length*bend-Math.abs(dx)*.13
+ return t=>[x+dx*t+2*t*(1-t)*mx,y+dy*t+2*t*(1-t)*my,Math.atan2(dy+2*(1-2*t)*my,dx+2*(1-2*t)*mx)]
+}
+// Schematic waypoints only. Both rendering and playback use this same path.
+function legs(a,b){
+ const canal=[[-74,34],[-70,23],[-74,19],[-76,15],[-79.9,9.4],[-79.55,8.9],[-79.6,6],[-85,5],[-105,9]]
+ if(a==='舟')return [places[a],...canal,[-124,14],places[b]]
+ if(b==='退')return [places[a],[152,24],[-170,19],[-124,14],...canal.reverse(),places[b]]
+ if(a==='珍'&&b==='达')return [places[a],[166,6],[153,-2],[152,-10],[140,-10.5],places[b]]
+ if(a==='达'&&b==='锡')return [places[a],[110,-13],[93,-7],places[b]]
+ if(a==='锡'&&b==='中')return [places[a],[90,-7],[110,-13],[140,-11],[153,-12],[163,1],places[b]]
+ return [places[a],places[b]]
+}
+function course(a,b,t){
+ const path=legs(a,b),sizes=path.slice(1).map((p,i)=>Math.hypot(wrap(p[0]-path[i][0]),p[1]-path[i][1]))
+ const total=d3.sum(sizes)
+ let distance=t*total
+ for(let i=0;i<sizes.length;i++){
+  if(distance<=sizes[i]||i===sizes.length-1)return {path,i,t:Math.min(1,distance/(sizes[i]||1))}
+  distance-=sizes[i]
+ }
+}
+function drawRoutes(c){
+ const highlighted=mobile()&&focusRoute!==-1?focusRoute:hoverShip
+ routePaths=[]
+ c.save()
+ let boat
+ const ids=mode===2?[...team]:[selected]
+ ids.forEach((id,j)=>{
+  const color=mode?colors[id]:'#f2c887'
+  const log=fleet[id][6]
+  for(let i=1;i<log.length;i++){
+   const leg=course(log[i-1][0],log[i][0],progress)
+   for(let part=0;part<leg.path.length-1;part++){
+   const point=segment(leg.path[part],leg.path[part+1],(j-(ids.length-1)/2)*(leg.path.length>2?4:21))
+   const moving=!mode&&(timer||paused)&&i===index+1
+   const dim=mode?highlighted>=0&&highlighted!==id:i>index
+   const [x,y]=point(0),[endX,endY]=point(1)
+   for(const offset of [-360*scale,0,360*scale]){
+    if(Math.max(x,endX)+offset<-100||Math.min(x,endX)+offset>w+100)continue
+    if(mobile()&&mode===2){
+     const [mx,my]=point(.5),path=new Path2D()
+     path.moveTo(x+offset,y)
+     path.quadraticCurveTo(2*mx-(x+endX)/2+offset,2*my-(y+endY)/2,endX+offset,endY)
+     routePaths.push([id,path])
+    }
+    c.save();c.translate(offset,0)
+    function line(t,alpha,width){
+     const [u,v]=point(t),[mx,my]=point(t*.5)
+     c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(2*mx-(x+u)/2,2*my-(y+v)/2,u,v)
+     c.strokeStyle=color;c.lineWidth=width;c.globalAlpha=alpha;c.stroke()
+    }
+    c.setLineDash([6,5]);line(1,dim?(mode?.2:.48):1,highlighted===id?3:1.8)
+    c.setLineDash([])
+    if(moving){
+     line(part<leg.i?1:part>leg.i?0:leg.t,1,2.6)
+     const [u,v,heading]=point(leg.t)
+     if(part===leg.i&&u+offset>0&&u+offset<w)boat=[u+offset,v,heading]
+    }
+    if(Math.hypot(endX-x,endY-y)>65){
+     const [u,v,heading]=point(.56)
+     c.translate(u,v);c.rotate(heading);c.fillStyle=color
+     c.beginPath();c.moveTo(6,0);c.lineTo(-5,4);c.lineTo(-3,0);c.lineTo(-5,-4);c.fill()
+    }
+    c.restore()
+   }
+   }
+  }
+ })
+ if(boat){
+  c.translate(boat[0],boat[1]);c.rotate(boat[2]);c.fillStyle='#fff2b9';c.strokeStyle='#0d2635';c.lineWidth=2
+  const hull=new Path2D('M-16 -5H6L18 0 6 5H-16Z')
+  c.fill(hull);c.stroke(hull);c.fillStyle='#85633c';c.fillRect(-7,-3,11,6)
+ }
+ c.restore()
+}
+function stop(){
+ cancelAnimationFrame(timer);timer=null;paused=false;elapsed=progress=0
+ $('#play').textContent='▶';$('#play').title='播放生涯'
+}
+function sail(now){
+ elapsed=now-startTime
+ progress=Math.max(0,Math.min(1,(elapsed-1400)/3500))
+ if(elapsed>=4900){
+  index++;render()
+  if(index===events().length-1){stop();center();return}
+  startTime=now;elapsed=progress=0;draw()
+ }
+ if(progress>0){
+  const leg=course(events()[index][0],events()[index+1][0],progress)
+  const [x,y]=segment(leg.path[leg.i],leg.path[leg.i+1])(leg.t)
+  lon=wrap(lon+(x-available/2)/scale);lat-=(y-anchorY())/scale
+  draw()
+ }
+ timer=requestAnimationFrame(sail)
+}
+function play(){
+ if(timer){
+  cancelAnimationFrame(timer);timer=null;paused=true
+  $('#play').textContent='▶';$('#play').title='继续播放';return
+ }
+ if(measuring)measure(false)
+ if(!paused){index=0;render();move(...place(0).slice(0,2),Math.min(12,Math.max(6,scale)))}
+ paused=false;layers[0].checked=true
+ $('#play').textContent='Ⅱ';$('#play').title='暂停播放'
+ startTime=performance.now()-elapsed;timer=requestAnimationFrame(sail)
+}

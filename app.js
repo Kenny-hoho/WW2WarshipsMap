@@ -1,0 +1,300 @@
+const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d'),card=$('article'),nav=$('nav'),main=$('main')
+// Keep rings continuous across the date line before repeating the world.
+const coast=topojson.feature(world,world.objects.land)
+for(const polygon of coast.features[0].geometry.coordinates){
+ // The source stores the south pole as a separate artificial ring.
+ if(polygon[1]?.[0][1]<-89)polygon.pop()
+ for(const ring of polygon){
+  for(let i=1;i<ring.length;i++){
+   const previous=ring[i-1][0]
+   ring[i][0]+=360*Math.round((previous-ring[i][0])/360)
+  }
+  if(Math.abs(ring[0][0]-ring.at(-1)[0])>350){
+   ring.push([ring.at(-1)[0],-91],[ring[0][0],-91],ring[0])
+  }
+  const [left,right]=d3.extent(ring,p=>p[0])
+  const shift=360*Math.round((left+right)/720)
+  for(const point of new Set(ring))point[0]-=shift
+ }
+}
+const outline=d3.geoPath()(coast)
+function paintCoast(c,path,x,y,s,width){
+ c.lineJoin='round'
+ for(let i=-1;i<=1;i++){
+  const origin=x+i*360*s
+  if(origin+290*s<0||origin-290*s>c.canvas.width)continue
+  c.setTransform(s,0,0,-s,origin,y)
+  for(const [a,b] of [[11,'#71cbce12'],[5,'#78b7b72b'],[1.2,'#b6ba96']]){
+   c.strokeStyle=b;c.lineWidth=a*width/s;c.stroke(path)
+  }
+  c.fillStyle='#667d73';c.fill(path,'evenodd')
+ }
+}
+// Reuse a single world texture while dragging, including across the date line.
+const atlas=document.createElement('canvas')
+atlas.width=4096;atlas.height=2048
+paintCoast(atlas.getContext('2d'),new Path2D(outline),2048,1024,4096/360,1.6)
+let detail,detailTimer,worker,revision=0
+if(window.OffscreenCanvas&&window.Worker){
+ const source=`${paintCoast}
+ let path,features
+ onmessage=({data})=>{
+  if(typeof data==='string'){path=new Path2D(data);return}
+  if(Array.isArray(data)){features=data;return}
+  const {x,y,s,r,width,height}=data
+  const surface=new OffscreenCanvas(width,height)
+  let visible=path
+  if(features){
+   visible=new Path2D()
+   const north=(y+8)/s,south=(y-height/r-8)/s
+   const west=(-x-8)/s,east=(width/r-x+8)/s
+   for(const item of features){
+    const [l,b,right,t]=item
+    if(b>north||t<south||Math.ceil((west-right)/360)>Math.floor((east-l)/360))continue
+    if(typeof item[4]==='string')item[4]=new Path2D(item[4])
+    visible.addPath(item[4])
+   }
+  }
+  paintCoast(surface.getContext('2d'),visible,x*r,y*r,s*r,r)
+  const bitmap=surface.transferToImageBitmap()
+  postMessage({...data,bitmap},[bitmap])
+ }`
+ const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}))
+ worker=new Worker(url);URL.revokeObjectURL(url)
+ worker.postMessage(outline)
+ worker.onmessage=({data})=>{
+  if(data.id!==revision){data.bitmap.close();return}
+  detail?.bitmap.close();detail=data;draw()
+ }
+}
+function loadFineCoast(paths){
+ if(!worker)return
+ worker.postMessage(paths)
+ paths.length=0
+ detail?.bitmap.close();detail=null
+ scheduleDraw()
+}
+function drawCoast(cx,cy){
+ const period=360*scale
+ clearTimeout(detailTimer)
+ revision++
+ if(detail&&detail.s===scale){
+  const dx=available/2-detail.anchor+wrap(detail.lon-lon)*scale-detail.pad
+  const dy=cy-detail.y
+  const width=detail.width/detail.r,height=detail.height/detail.r
+  if(dx<=0&&dy<=0&&dx+width>=w&&dy+height>=h){
+   ctx.drawImage(detail.bitmap,dx,dy,width,height);return
+  }
+ }
+ for(let x=cx-period/2-Math.ceil((cx-period/2)/period)*period;x<w;x+=period){
+  ctx.drawImage(atlas,x,cy-period/4,period,period/2)
+ }
+ // Refine close-ups off the main thread, with a margin for subsequent pans.
+ if(worker&&scale>10)detailTimer=setTimeout(()=>{
+  const pad=256,r=Math.min(devicePixelRatio,1.5)
+  worker.postMessage({x:cx+pad,y:cy+pad,lon,anchor:available/2,s:scale,r,pad,
+   width:Math.ceil((w+2*pad)*r),height:Math.ceil((h+2*pad)*r),id:revision})
+ },140)
+}
+let selected=0,index=3,lon=175,lat=15,scale,w,h,available,timer,anim,paused=false
+const events=()=>mode?grouped:fleet[selected][6],place=i=>places[events()[i][0]],mobile=()=>innerWidth<=740
+const wrap=x=>((x+540)%360+360)%360-180
+const layers=[...document.querySelectorAll('#panel input')]
+const noise=document.createElement('canvas');noise.width=noise.height=200
+const ocean=document.createElement('canvas')
+let n=noise.getContext('2d')
+for(let i=0;i<40000;i++){n.fillStyle='rgba(192,226,224,'+Math.random()*.055+')';n.fillRect(i%200,i/200|0,1,1)}
+function resize(){
+ w=main.clientWidth;h=mobile()&&tray.isConnected?Math.max(160,tray.offsetTop):$('footer').offsetTop;available=w-(card.hidden||mobile()?0:card.offsetWidth+25)
+ if(mobile())main.style.setProperty("--map-height",h+"px")
+ let r=Math.min(devicePixelRatio,2)
+ if(canvas.width===Math.floor(w*r)&&canvas.height===Math.floor(h*r))return
+ canvas.width=w*r;canvas.height=h*r;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(r,0,0,r,0,0)
+ ocean.width=canvas.width;ocean.height=canvas.height
+ const c=ocean.getContext('2d')
+ c.scale(r,r)
+ const bg=c.createRadialGradient(w*.42,h*.45,1,w*.42,h*.45,w*.76)
+ bg.addColorStop(0,'#1b5266');bg.addColorStop(1,'#081f34')
+ c.fillStyle=bg;c.fillRect(0,0,w,h)
+ c.fillStyle=c.createPattern(noise,'repeat');c.fillRect(0,0,w,h)
+}
+function anchorY(){return h*.5}
+function project(x,y){return [available/2+wrap(x-lon)*scale,anchorY()+(lat-y)*scale]}
+function minScale(){return Math.max(h/180,w/360,0.1)}
+function constrain(){
+ scale=Math.max(minScale(),scale)
+ const y=anchorY()
+ lat=Math.max((h-y)/scale-90,Math.min(90-y/scale,lat))
+}
+let frame
+function scheduleDraw(){
+ constrain()
+ if(!frame)frame=requestAnimationFrame(draw)
+}
+function draw(){
+ cancelAnimationFrame(frame);frame=0
+ constrain()
+ let c=ctx,cy=project(lon,0)[1],cx=available/2-lon*scale
+ c.drawImage(ocean,0,0,w,h)
+ drawCoast(cx,cy)
+ let step=scale<4?30:scale<14?15:scale<35?5:2
+ c.font='10px Georgia';c.fillStyle='#d1e3db88';c.strokeStyle='#cce6df23';c.lineWidth=.7;c.beginPath()
+ if(layers[2].checked){
+ for(let i=-180;i<180;i+=step){let x=project(i,0)[0];c.moveTo(x,0);c.lineTo(x,h);c.fillText(Math.abs(i)+'°'+(i<0?'W':'E'),x+4,15)}
+ for(let i=-90;i<=90;i+=step){let y=cy-i*scale;c.moveTo(0,y);c.lineTo(w,y);c.fillText(Math.abs(i)+'°'+(i<0?'S':'N'),5,y-4)}c.stroke()}
+ if(layers[0].checked&&mode!==1)drawRoutes(c)
+ drawTools(c)
+ let used=[],labels=[]
+ let buttons=[...$('#pins').children]
+ for(let i of [index,...buttons.map((_,i)=>i).filter(i=>i!==index)]){
+ let el=buttons[i], [x,y]=project(...place(i)),label=el.querySelector("span")
+ if(mobile()){
+  const faded=mode===2&&focusRoute!==-1&&!shipsAt(i).includes(focusRoute)
+  el.classList.toggle('muted',faded)
+  el.hidden=i!==index&&scale<12&&used.some(([u,v])=>Math.hypot(u-x,v-y)<(mode===2?37:25))
+  if(el.hidden)continue
+ }else{el.hidden=false;el.classList.remove('muted')}
+ let target=x
+ // Leave room for the island or port under a close-up event marker.
+ if(scale>55)x+=(x>available*.76?-1:1)*Math.min(70,(scale-55)*3)
+ const originalY=y,base=x
+ for(let attempt=0;used.some(([a,b])=>Math.hypot(a-x,b-y)<44);attempt++){
+  const radius=48*(1+Math.floor(attempt/6)),angle=attempt*Math.PI/3
+  x=base+Math.cos(angle)*radius;y=originalY+Math.sin(angle)*radius
+  if(target>=0&&target<=available&&originalY>=0&&originalY<h&&
+     (x<17||x>available-17||y<17||y>h-17)&&attempt<36){x=base;y=originalY}
+ }
+ if(x!==target||y!==originalY){c.strokeStyle='#fae9c3';c.lineWidth=1;c.beginPath();c.moveTo(target,originalY);c.lineTo(x,y);c.stroke()}
+ used.push([x,y]);el.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)'
+ if(!layers[1].checked)label.hidden=true
+ labels.push({i,x,y,label})
+ }
+ const boxes=used.map(([x,y],i)=>{
+  const r=i===0?30:17
+  return [x-r,y-r,x+r,y+r]
+ })
+ if(layers[2].checked)boxes.push([0,0,w,18],[0,0,31,h])
+ boxes.push([0,0,mobile()?65:100,mobile()?80:120])
+ if(mobile())boxes.push([w-55,0,w,237],[54,0,w-52,52])
+ else boxes.push([0,h-270,65,h],[0,h-58,655,h])
+ const eventNames=new Set()
+ for(let {i,x,y,label} of labels){
+ if(!layers[1].checked)continue
+ if(mobile()&&i!==index&&(buttons[i].classList.contains('muted')||scale<7&&eventNames.size>=4)){label.hidden=true;continue}
+ let a=place(i)[2].length*(i===index?15:13)+18
+ let choices=i===index?[[x-a/2,y+33],[x-a/2,y-63]]:[[x+20,y-13],[x-20-a,y-13],[x-a/2,y+21],[x-a/2,y-47]]
+ let loc=choices.find(([u,v])=>u>2&&u+a<available&&v>0&&v+27<h&&!boxes.some(([l,t,r,b])=>u<r+2&&v<b+2&&u+a>l-2&&v+27>t-2))
+ if(mobile()&&i===index&&!loc){
+  const left=Math.max(4,Math.min(x-a/2,available-a-58))
+  loc=[left,y+60<h?y+33:y-62]
+ }
+ if(!loc&&i!==index){label.hidden=true;continue}
+ label.hidden=false
+ eventNames.add(place(i)[2])
+ let [u,v]=loc||choices[0]
+ boxes.push([u,v,u+a,v+27])
+ label.style.cssText='transform:none;left:calc(50% + '+(u-x)+'px);top:calc(50% + '+(v-y)+'px)'
+ }
+ drawNames(c,boxes,eventNames)
+}
+function move(x,y,s,smooth=true){
+ cancelAnimationFrame(anim)
+ let start=performance.now(),a=lon,b=lat,d=scale||s
+ function tick(t){let k=smooth?d3.easeCubicInOut(Math.min(1,Math.max(0,(t-start)/520))):1
+ lon=wrap(a+wrap(x-a)*k);lat=b+(y-b)*k;scale=d+(s-d)*k;draw();if(k<1)anim=requestAnimationFrame(tick)}
+ tick(start)
+}
+function fit(smooth=true){
+ resize()
+ let xs=events().map((_,i)=>wrap(place(i)[0]-170)),ys=events().map((_,i)=>place(i)[1])
+ let [l,r]=d3.extent(xs),[b,t]=d3.extent(ys)
+ move(170+(l+r)/2,(t+b)/2,Math.max(1,Math.min((available-95)/(r-l),(h-85)/(t-b),11)),smooth)
+}
+function home(){
+ resize();move(171,15,Math.min(available/137,h/91),false)
+}
+function list(){
+ if(mode)return modeList()
+ directory()
+ let q=$('#query').value.trim().toLowerCase(),html=''
+ for(let j of [0,1]){
+ let rows=fleet.map(([name,en,id],i)=>(i>=3)==j&&[name,en,id,en.normalize('NFD').replace(/[\u0300-\u036f]/g,'')].join(' ').toLowerCase().includes(q)?`<button data-ship="${i}" class="${selected===i?'active':''}" onclick="choose(${i})"><b>${name}</b> ${id?'<small style="display:inline">'+id+'</small>':''}<small>${en}</small><svg viewBox="0 0 300 90">${hull(i)}</svg></button>`:'').join('')
+ if(rows)html+='<h4><i class="'+(j?'':'us')+'"></i>'+(j?'日本海军':'美国海军')+'</h4>'+rows}
+ $('#list').innerHTML=html||'未找到匹配的军舰'
+}
+function details(profile=false){
+ let [name,en,id,type,years,info,log]=fleet[selected],[key,date,story]=log[index],p=place(index)
+ let others=fleet.map((f,i)=>i!==selected&&f[6].some(row=>row[0]===key)?`<button onclick="choose(${i},'${key}')">${f[0]}</button>`:'').join('')
+ card.hidden=false
+ card.innerHTML=`<section><button onclick="details(${!profile})">${profile?'‹ 返回事件':'‹ '+name+'档案'}</button><div></div>${selected===0?'<a class="archive" href="enterprise.html">完整档案 ↗</a>':''}<b>${profile?'航空母舰':p[3]}</b><button title="关闭详情" onclick="closeCard()">×</button></section>${scene(selected)}<div class="content"><h2>${profile?name:p[2]}</h2><em>${profile?en+'　'+id:date+'　 ·　'+Math.abs(p[1])+'°'+(p[1]<0?'S':'N')+'　'+Math.abs(p[0])+'°'+(p[0]<0?'W':'E')}</em>
+ ${profile?`<h3>${type} · ${years}</h3><p>${info}</p><h3>生涯事件</h3><div class="chips">${log.map((_,i)=>'<button onclick="go('+i+')">'+place(i)[2]+'</button>').join('')}</div>`:`
+ ${key==='中'?'<h3>战役背景</h3><p>日军试图夺取中途岛，诱出美军航母决战。美军提前获悉进攻计划，在岛东北海域设伏。</p>':''}
+ <h3>${name} · ${p[3]==='战役'?'作战表现':'生涯记录'}</h3><p>${story}</p>
+ ${others?'<h3>相关军舰</h3><div class="chips">'+others+'</div>':''}`}</div>`
+ card.scrollTop=0
+ phonePhoto()
+}
+function render(profile=false){
+ if(mobile()&&sheetLevel===0&&!timer)snap(1,false)
+ hideTip()
+ if(mode)modeDetails()
+ else details(profile)
+ list()
+ $('#ship').textContent=fleet[selected][0]+' '+fleet[selected][2]
+ $('#play').hidden=!!mode
+ $('footer small').textContent=['生涯时间轴','按日期排列','共同战役显示舰数'][mode]
+ if(mode)$('#ship').textContent=mode===1?'战役时间轴':'对比 · '+team.size+' 艘'
+ $('#count').textContent=(index+1)+' / '+events().length
+ $('#pins').innerHTML=events().map((e,i)=>{
+ let p=place(i),kind=p[3]==='战役'?0:['沉没','退役'].includes(p[3])?2:1
+ return `<button data-event="${i}" aria-label="${e[1]} ${p[2]}" style="${pinStyle(i)}" class="pin ${['','port','end'][kind]} ${i===index?'sel':''}" onclick="go(${i})">${['⚔︎','⚓︎','◆'][kind]}${badge(i)}<span>${p[2]}</span></button>`}).join('')
+ nav.innerHTML=events().map((e,i)=>`<button data-event="${i}" class="${i<=index?'done':''} ${i===index?'now':''}" onclick="go(${i})">${e[1].slice(0,7)}<i></i>${place(i)[2]}</button>`).join('')
+ nav.scrollLeft=nav.children[index].offsetLeft-nav.offsetLeft-nav.clientWidth/2+44
+ syncPhone();resize()
+}
+function choose(i,key){
+ stop();setMode(0);selected=i;index=key?events().findIndex(e=>e[0]===key):0
+ $('aside').classList.remove('open');render(!key);if(key)center();else fit()
+}
+function center(){let [x,y]=place(index);move(x,y,Math.max(scale,Math.min(available/88,11)))}
+function go(i,auto=false){if(mobile()&&sheetLevel===2)snap(1,false);if(!auto)stop();index=(i+events().length)%events().length;render();center()}
+function closeCard(){if(mobile())return snap(0);stop();card.hidden=true;resize();draw()}
+$('#prev').onclick=()=>go(index-1)
+$('#next').onclick=()=>go(index+1)
+$('#query').oninput=list
+$('#menu').onclick=()=>$('aside').classList.toggle('open')
+$('#layers').onclick=()=>$('#panel').hidden=!$('#panel').hidden
+$('#help').onclick=()=>$('dialog').showModal()
+$('#panel').onchange=draw
+document.addEventListener('click',e=>{if(!e.target.closest('#layers,#panel'))$('#panel').hidden=true})
+function zoom(f,x=available/2,y=project(lon,lat)[1]){
+ cancelAnimationFrame(anim)
+ let s=Math.max(minScale(),Math.min(480,scale*f))
+ lon=wrap(lon+(x-available/2)*(1/scale-1/s));lat-=(y-anchorY())*(1/scale-1/s);scale=s;scheduleDraw()
+}
+canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)}
+let touches=new Map()
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)}
+canvas.onlostpointercapture=e=>touches.delete(e.pointerId)
+canvas.onpointermove=e=>{
+ let old=touches.get(e.pointerId);if(!old)return
+ cancelAnimationFrame(anim)
+ let other=[...touches.values()].find(p=>p!==old)
+ if(other){let dist=p=>Math.hypot(other.clientX-p.clientX,other.clientY-p.clientY);zoom(dist(e)/Math.max(1,dist(old)),(other.offsetX+e.offsetX)/2,(other.offsetY+e.offsetY)/2)}
+ else{lon=wrap(lon-(e.clientX-old.clientX)/scale);lat+=(e.clientY-old.clientY)/scale;scheduleDraw()}
+ touches.set(e.pointerId,e)
+}
+;[...$('#controls').children].forEach((b,i)=>b.onclick=[()=>zoom(1.4),()=>zoom(1/1.4),center,()=>fit()][i])
+window.onresize=()=>{if(mobile()!==tray.isConnected)phoneLayout();resize();draw();alignTime()}
+function openMapLink(){
+ const link=location.hash.slice(1)
+ const ship=/^ship-([0-6])$/.exec(link)
+ if(ship)choose(Number(ship[1]))
+ else if(link.startsWith('cv6-')){
+  const event=fleet[0][6].find(([key])=>encodeURIComponent(key)===link.slice(4))
+  if(event)choose(0,event[0])
+ }
+}
+initExplore();initMobile();render();home()
+window.addEventListener('hashchange',openMapLink)
+openMapLink()
