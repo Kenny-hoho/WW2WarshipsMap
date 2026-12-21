@@ -137,28 +137,60 @@ function setupSheet(){
 }
 
 function setupTimeline(){
- let drag
+ let drag,suppressClick=false
+ // Short touch swipes can also synthesize a click on the newly centered item.
+ nav.addEventListener('click',e=>{
+  if(mobile()&&suppressClick&&e.detail){
+   e.preventDefault()
+   e.stopPropagation()
+   suppressClick=false
+  }
+ },true)
  nav.addEventListener('pointerdown',e=>{
   if(!mobile()||!e.isPrimary)return
-  drag={x:e.clientX,left:nav.scrollLeft,active:false}
+  suppressClick=false
+  // Stop the previous snap immediately if the user swipes again.
+  nav.scrollTo({left:nav.scrollLeft,behavior:'instant'})
+  drag={x:e.clientX,left:nav.scrollLeft,time:e.timeStamp,active:false}
  })
  nav.addEventListener('pointermove',e=>{
   if(!drag||!e.isPrimary)return
   const dx=drag.x-e.clientX
-  if(!drag.active&&Math.abs(dx)<6)return
-  nav.setPointerCapture(e.pointerId)
+  if(!drag.active&&Math.abs(dx)<4)return
+  if(!drag.active)nav.setPointerCapture(e.pointerId)
   drag.active=true
-  nav.scrollLeft=drag.left+dx
+  nav.scrollLeft=drag.left+dx*1.2
  })
  nav.addEventListener('pointerup',e=>{
   if(!drag||!e.isPrimary)return
-  const moved=drag.active
+  const {active,x,time,left}=drag
   drag=null
-  if(!moved)return
-  const center=nav.scrollLeft+nav.clientWidth/2
-  const target=d3.leastIndex([...nav.children],b=>Math.abs(b.offsetLeft+b.offsetWidth/2-center))
+  if(!active){
+   const item=e.target.closest('[data-event]')
+   if(e.pointerType==='touch'&&item){
+    suppressClick=true
+    go(Number(item.dataset.event))
+   }
+   return
+  }
+  suppressClick=true
+  const dx=x-e.clientX
+  nav.scrollLeft=left+dx*1.2
+  const released=nav.scrollLeft
+  const center=released+nav.clientWidth/2
+  let target=d3.leastIndex([...nav.children],b=>Math.abs(b.offsetLeft+b.offsetWidth/2-center))
+  // A short flick steps once. A long drag still lands on the nearest event.
+  const threshold=e.timeStamp-time<180?12:20
+  if(target===index&&Math.abs(dx)>=threshold){
+   target=Math.max(0,Math.min(nav.children.length-1,index+Math.sign(dx)))
+  }
   if(target!==index)go(target)
   else alignTime()
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+   const destination=nav.scrollLeft
+   nav.scrollLeft=released
+   nav.scrollTo({left:destination,behavior:'smooth'})
+  }
  })
  nav.onpointercancel=()=>{drag=null;alignTime()}
 }
@@ -176,6 +208,27 @@ function momentum(vx,vy){
   const decay=Math.exp(-dt/165)
   vx*=decay;vy*=decay
   if(Math.hypot(vx,vy)>.025)panFrame=requestAnimationFrame(tick)
+ }
+ panFrame=requestAnimationFrame(tick)
+}
+// Use actual scale samples so alternating pointer events share one velocity.
+function pinchMomentum(g,now){
+ const samples=g.pinch
+ if(!samples||samples.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+ const end=samples.at(-1),age=now-end.time
+ if(age>=100)return
+ const first=samples[0]
+ const rate=Math.log(end.scale/first.scale)/Math.max(24,end.time-first.time)
+ const speed=Math.max(-.0026,Math.min(.0026,rate))*(1-age/100)
+ if(Math.abs(speed)<.00022)return
+ const start=performance.now()
+ let previous=0
+ function tick(t){
+  const elapsed=Math.max(0,t-start)
+  const delta=speed*135*(Math.exp(-previous/135)-Math.exp(-elapsed/135))
+  previous=elapsed
+  zoom(Math.exp(delta),end.x,end.y)
+  if(elapsed<430&&scale>minScale()&&scale<480)panFrame=requestAnimationFrame(tick)
  }
  panFrame=requestAnimationFrame(tick)
 }
@@ -225,7 +278,10 @@ function setupMap(){
    const pin=e.target.closest('.pin')
    gesture={x,y,pin:pin?Number(pin.dataset.event):undefined,time:e.timeStamp,vx:0,vy:0,
     dismiss:$('aside').classList.contains('open')||!$('#panel').hidden}
-  }else{clearTimeout(lastTap?.action);lastTap=null;gesture.drag=true;gesture.multi=true}
+  }else{
+   clearTimeout(lastTap?.action);lastTap=null;gesture.drag=true;gesture.multi=true
+   gesture.pinch=fingers.size===2?[{time:e.timeStamp,scale}]:null
+  }
  })
  main.addEventListener('pointermove',e=>{
   const old=fingers.get(e.pointerId),g=gesture
@@ -240,7 +296,11 @@ function setupMap(){
    const [ox,oy]=other
    const ratio=Math.hypot(x-ox,y-oy)/Math.max(1,Math.hypot(old[0]-ox,old[1]-oy))
    zoom(ratio,(old[0]+ox)/2,(old[1]+oy)/2)
-  }
+   if(g.pinch){
+    g.pinch.push({time:e.timeStamp,scale,x:(x+ox)/2,y:(y+oy)/2})
+    while(g.pinch.length>1&&e.timeStamp-g.pinch[0].time>95)g.pinch.shift()
+   }
+  }else if(g.multi&&Math.hypot(x-g.remaining[0],y-g.remaining[1])>6)g.pinch=null
   const dx=(x-old[0])/(other?2:1),dy=(y-old[1])/(other?2:1)
   lon=wrap(lon-dx/scale);lat+=dy/scale
   const dt=Math.max(10,e.timeStamp-g.time)
@@ -248,9 +308,11 @@ function setupMap(){
   fingers.set(e.pointerId,[x,y]);scheduleDraw()
  })
  main.addEventListener('pointerup',e=>{
-  if(!fingers.delete(e.pointerId)||fingers.size||!gesture)return
+  if(!fingers.delete(e.pointerId)||!gesture)return
+  if(fingers.size){gesture.remaining=[...fingers.values()][0];return}
   const g=gesture;gesture=null
-  if(g.dismiss||g.multi)return
+  if(g.dismiss)return
+  if(g.multi){pinchMomentum(g,e.timeStamp);return}
   if(!g.drag)mapTap(g,...local(e))
   else if(e.timeStamp-g.time<80&&Math.hypot(g.vx,g.vy)>.15)momentum(g.vx,g.vy)
  })
