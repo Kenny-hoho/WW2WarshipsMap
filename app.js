@@ -148,57 +148,63 @@ function draw(){
  for(let i=-90;i<=90;i+=step){let y=cy-i*scale;c.moveTo(0,y);c.lineTo(w,y);c.fillText(Math.abs(i)+'°'+(i<0?'S':'N'),5,y-4)}c.stroke()}
  if(layers[0].checked&&mode!==1)drawRoutes(c)
  drawTools(c)
- let used=[],labels=[]
- let buttons=[...$('#pins').children]
- for(let i of [index,...buttons.map((_,i)=>i).filter(i=>i!==index)]){
- let el=buttons[i], [x,y]=project(...place(i)),label=el.querySelector("span")
- if(mobile()){
-  const faded=mode===2&&focusRoute!==-1&&!shipsAt(i).includes(focusRoute)
+ // Lay out pins and labels in map coordinates. Panning only translates the result.
+ const used=[],labels=[],boxes=[],eventNames=new Set()
+ const period=360*scale
+ const delta=d=>d-period*Math.round(d/period)
+ const buttons=[...$('#pins').children]
+ for(const i of [index,...buttons.map((_,i)=>i).filter(i=>i!==index)]){
+  const el=buttons[i],label=el.querySelector('span')
+  const [lng,latitude,name]=place(i)
+  const target=lng*scale,originalY=-latitude*scale
+  const faded=mobile()&&mode===2&&focusRoute!==-1&&!shipsAt(i).includes(focusRoute)
   el.classList.toggle('muted',faded)
-  el.hidden=i!==index&&scale<12&&used.some(([u,v])=>Math.hypot(u-x,v-y)<(mode===2?37:25))
+  const near=(x,y,r)=>used.some(([u,v])=>Math.hypot(delta(u-x),v-y)<r)
+  el.hidden=mobile()&&i!==index&&scale<12&&near(target,originalY,mode===2?37:25)
   if(el.hidden)continue
- }else{el.hidden=false;el.classList.remove('muted')}
- let target=x
- // Leave room for the island or port under a close-up event marker.
- if(scale>55)x+=(x>available*.76?-1:1)*Math.min(70,(scale-55)*3)
- const originalY=y,base=x
- for(let attempt=0;used.some(([a,b])=>Math.hypot(a-x,b-y)<44);attempt++){
-  const radius=48*(1+Math.floor(attempt/6)),angle=attempt*Math.PI/3
-  x=base+Math.cos(angle)*radius;y=originalY+Math.sin(angle)*radius
-  if(target>=0&&target<=available&&originalY>=0&&originalY<h&&
-     (x<17||x>available-17||y<17||y>h-17)&&attempt<36){x=base;y=originalY}
+  // Keep close-up markers on the same side of their port throughout a pan.
+  const base=target+Math.max(0,Math.min(70,(scale-55)*3))
+  let x=base,y=originalY
+  for(let attempt=0;near(x,y,44);attempt++){
+   const radius=48*(1+Math.floor(attempt/6)),angle=attempt*Math.PI/3
+   x=base+Math.cos(angle)*radius;y=originalY+Math.sin(angle)*radius
+  }
+  used.push([x,y])
+  const [px,py]=project(lng,latitude)
+  const sx=px+(x-target),sy=py+(y-originalY)
+  if(x!==target||y!==originalY){
+   c.strokeStyle='#fae9c3';c.lineWidth=1;c.beginPath();c.moveTo(px,py);c.lineTo(sx,sy);c.stroke()
+  }
+  el.style.transform='translate3d('+sx+'px,'+sy+'px,0) translate(-50%,-50%)'
+  const r=i===index?30:17
+  boxes.push([sx-r,sy-r,sx+r,sy+r])
+  labels.push({i,x,y,sx,sy,r,name,label,faded})
  }
- if(x!==target||y!==originalY){c.strokeStyle='#fae9c3';c.lineWidth=1;c.beginPath();c.moveTo(target,originalY);c.lineTo(x,y);c.stroke()}
- used.push([x,y]);el.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)'
- if(!layers[1].checked)label.hidden=true
- labels.push({i,x,y,label})
+ // Reserve space across the date line, including for adjacent offscreen events.
+ const reserved=labels.map(({x,y,r})=>[x,y,r,r])
+ for(const {i,x,y,sx,sy,name,label,faded} of labels){
+  const active=i===index
+  if(!layers[1].checked||(!active&&faded)){label.hidden=true;continue}
+  const a=name.length*(active?15:13)+18
+  const choices=active?[[0,48],[0,-48],[a/2+34,0],[-a/2-34,0]]:
+   [[0,36],[0,-36],[a/2+21,0],[-a/2-21,0]]
+  const gap=2
+  const loc=choices.find(([dx,dy])=>!reserved.some(([u,v,rx,ry])=>
+   Math.abs(delta(x+dx-u))<rx+a/2+gap&&Math.abs(y+dy-v)<ry+15+gap))
+  if(!loc&&!active){label.hidden=true;continue}
+  const [dx,dy]=loc||choices[0]
+  const padding=mobile()&&scale<7?8:0
+  reserved.push([x+dx,y+dy,a/2+padding,15+padding])
+  label.hidden=sx<0||sx>available||sy<0||sy>h
+  if(label.hidden)continue
+  eventNames.add(name)
+  boxes.push([sx+dx-a/2,sy+dy-15,sx+dx+a/2,sy+dy+15])
+  label.style.cssText='transform:translate(-50%,-50%);left:calc(50% + '+dx+'px);top:calc(50% + '+dy+'px)'
  }
- const boxes=used.map(([x,y],i)=>{
-  const r=i===0?30:17
-  return [x-r,y-r,x+r,y+r]
- })
  if(layers[2].checked)boxes.push([0,0,w,18],[0,0,31,h])
  boxes.push([0,0,mobile()?65:100,mobile()?80:120])
  if(mobile())boxes.push([w-55,0,w,237],[54,0,w-52,52])
  else boxes.push([0,h-270,65,h],[0,h-58,655,h])
- const eventNames=new Set()
- for(let {i,x,y,label} of labels){
- if(!layers[1].checked)continue
- if(mobile()&&i!==index&&(buttons[i].classList.contains('muted')||scale<7&&eventNames.size>=4)){label.hidden=true;continue}
- let a=place(i)[2].length*(i===index?15:13)+18
- let choices=i===index?[[x-a/2,y+33],[x-a/2,y-63]]:[[x+20,y-13],[x-20-a,y-13],[x-a/2,y+21],[x-a/2,y-47]]
- let loc=choices.find(([u,v])=>u>2&&u+a<available&&v>0&&v+27<h&&!boxes.some(([l,t,r,b])=>u<r+2&&v<b+2&&u+a>l-2&&v+27>t-2))
- if(mobile()&&i===index&&!loc){
-  const left=Math.max(4,Math.min(x-a/2,available-a-58))
-  loc=[left,y+60<h?y+33:y-62]
- }
- if(!loc&&i!==index){label.hidden=true;continue}
- label.hidden=false
- eventNames.add(place(i)[2])
- let [u,v]=loc||choices[0]
- boxes.push([u,v,u+a,v+27])
- label.style.cssText='transform:none;left:calc(50% + '+(u-x)+'px);top:calc(50% + '+(v-y)+'px)'
- }
  drawNames(c,boxes,eventNames)
 }
 function move(x,y,s,smooth=true){
