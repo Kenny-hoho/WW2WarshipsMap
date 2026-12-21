@@ -1,0 +1,20 @@
+# Local screenshots of the site
+/preview.png
+/*-preview.png
+/mobile-*.png
+/test-*.png
+
+# Browser tests and temporary downloads
+/node_modules/
+/playwright-report/
+/test-results/
+*.tmp
+*.log
+__pycache__/
+Thumbs.db
+.DS_Store
+
+# Local environment settings
+.env
+.env.*
+!.env.example
