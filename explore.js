@@ -1,5 +1,9 @@
 let mode=0,grouped=[],team=new Set(),hoverShip=-1
-const colors=['#ffcc72','#69dbff','#a6efab','#ff8877','#caa2ff','#f9a9da','#59ead4']
+const palette=['#ffcc72','#69dbff','#a6efab','#ff8877','#caa2ff','#f9a9da','#59ead4']
+const colors=catalog.map((_,i)=>palette[i]||'hsl('+Math.round(i*137.508%360)+' 85% 70%)')
+function archiveLink(id){
+ return '<a class="archive" href="'+catalog[id].page+'">完整档案 ↗</a>'
+}
 const shipsAt=i=>mode?grouped[i][2]:[selected]
 const namesAt=i=>shipsAt(i).map(id=>fleet[id][0]).join('、')
 function setMode(next){
@@ -29,8 +33,8 @@ function rebuild(key){
   for(const [k,date] of fleet[id][6]){
    const battle=places[k][3]==='战役'
    if(mode===1&&!battle)continue
-   const uid=battle?k:k+id
-   if(!rows.has(uid))rows.set(uid,[k,date,[]])
+   const uid=battle?k:k+":"+id
+   if(!rows.has(uid))rows.set(uid,[k,battle?battleInfo[k].date:date,[]])
    rows.get(uid)[2].push(id)
   }
  }
@@ -68,11 +72,12 @@ function modeList(){
 }
 function modeDetails(){
  const [key,date,ids]=grouped[index],p=places[key]
+ const context=battleInfo[key]?.summary||battleInfo[key]?.background
  card.hidden=false
  card.innerHTML=`<section><b>${mode===2&&ids.length>1?'共同战役':p[3]}</b><div></div>已收录 ${ids.length} 艘<button title="关闭详情" onclick="closeCard()">×</button></section>
  <div class="content records"><h2>${p[2]}</h2><em>${date}　·　${coordinate(p)}</em>
- ${key==='中'?'<h3>战役背景</h3><p>日军试图夺取中途岛，美军提前获悉计划，在岛东北海域设伏。</p>':''}
- ${ids.map(id=>`<section style="--ship:${colors[id]}" data-ship="${id}"><strong>${fleet[id][0]}</strong><div></div>${id===0?'<a class="archive" href="enterprise.html">完整档案 ↗</a>':''}<button onclick="choose(${id},'${key}')">查看生涯 ›</button></section><p>${fleet[id][6].find(e=>e[0]===key)[2]}</p>`).join('')}</div>`
+ ${context?'<h3>战役背景</h3><p>'+context+'</p>':''}
+ ${ids.map(id=>`<section style="--ship:${colors[id]}" data-ship="${id}"><strong>${fleet[id][0]}</strong><div></div>${archiveLink(id)}<button onclick="choose(${id},'${key}')">查看生涯 ›</button></section><p>${fleet[id][6].find(e=>e[0]===key)[2]}</p>`).join('')}</div>`
  card.scrollTop=0
 }
 function pinStyle(i){
@@ -93,7 +98,8 @@ function legs(a,b){
  const canal=[[-74,34],[-70,23],[-74,19],[-76,15],[-79.9,9.4],[-79.55,8.9],[-79.6,6],[-85,5],[-105,9]]
  if(a==='舟')return [places[a],...canal,[-124,14],places[b]]
  if(b==='退')return [places[a],[152,24],[-170,19],[-124,14],...canal.reverse(),places[b]]
- if(a==='珍'&&b==='达')return [places[a],[166,6],[153,-2],[152,-10],[140,-10.5],places[b]]
+ if(b==='达'&&a==='拉包')return [places[a],[153,-6],[151,-11],[142,-11],places[b]]
+ if(b==='达'&&a==='威攻')return [places[a],[134.5,7.3],[126,1],[126,-7],places[b]]
  if(a==='达'&&b==='锡')return [places[a],[110,-13],[93,-7],places[b]]
  if(a==='锡'&&b==='中')return [places[a],[90,-7],[110,-13],[140,-11],[153,-12],[163,1],places[b]]
  return [places[a],places[b]]

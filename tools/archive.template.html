@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{name}} {{hull}} · 军舰档案 | 舰历海图</title>
+<link rel="stylesheet" href="archive.css">
+</head>
+<body>
+<header><div class="wrap bar"><a href="index.html" class="brand">⚓︎　舰历海图</a><span>军舰档案　 /　{{navy}}</span><a class="back" href="index.html#vessel-{{id}}">← 返回生涯地图</a></div></header>
+<main>
+<div class="hero"><div class="wrap">
+<div class="eyebrow">{{eyebrow}}</div>
+<h1>{{name}} <span>{{hull}}</span></h1>
+<div class="english">{{english}}</div>
+<div class="sub">{{subtitle}}</div>
+<button class="photo" hidden></button>
+</div></div>
+<nav aria-label="{{name}}档案栏目"><div class="wrap" id="tabs"></div></nav>
+<div class="wrap" id="sheet"></div>
+</main>
+<footer><div class="wrap"></div></footer>
+<dialog aria-label="{{name}}影像查看器">
+<button class="close" aria-label="关闭" onclick="viewer.close()">×</button>
+<img id="original" alt="">
+<div class="caption"><button aria-label="上一张" onclick="showPhoto(current-1)">‹</button><div id="credit"></div><button aria-label="下一张" onclick="showPhoto(current+1)">›</button></div>
+</dialog>
+<script id="record" type="application/json">{{data}}</script><script src="archive.js"></script>
+</body></html>

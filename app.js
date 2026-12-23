@@ -96,7 +96,7 @@ function drawCoast(cx,cy){
    width:Math.ceil((w+2*pad)*r),height:Math.ceil((h+2*pad)*r),id:revision})
  },140)
 }
-let selected=0,index=3,lon=175,lat=15,scale,w,h,available,timer,anim,paused=false
+let selected=0,index=Math.max(0,fleet[0][6].findIndex(([key])=>key==='中')),lon=175,lat=15,scale,w,h,available,timer,anim,paused=false
 const events=()=>mode?grouped:fleet[selected][6],place=i=>places[events()[i][0]],mobile=()=>phoneQuery.matches
 const wrap=x=>((x+540)%360+360)%360-180
 const layers=[...document.querySelectorAll('#panel input')]
@@ -228,22 +228,25 @@ function list(){
  if(mode)return modeList()
  directory()
  let q=$('#query').value.trim().toLowerCase(),html=''
- for(let j of [0,1]){
- let rows=fleet.map(([name,en,id],i)=>(i>=3)==j&&[name,en,id,en.normalize('NFD').replace(/[\u0300-\u036f]/g,'')].join(' ').toLowerCase().includes(q)?`<button data-ship="${i}" class="${selected===i?'active':''}" onclick="choose(${i})"><b>${name}</b> ${id?'<small style="display:inline">'+id+'</small>':''}<small>${en}</small><svg viewBox="0 0 300 90">${hull(i)}</svg></button>`:'').join('')
- if(rows)html+='<h4><i class="'+(j?'':'us')+'"></i>'+(j?'日本海军':'美国海军')+'</h4>'+rows}
+ for(const country of new Set(catalog.map(s=>s.country))){
+ let rows=fleet.map(([name,en,id],i)=>catalog[i].country===country&&[name,en,id,en.normalize('NFD').replace(/[\u0300-\u036f]/g,'')].join(' ').toLowerCase().includes(q)?`<button data-ship="${i}" class="${selected===i?'active':''}" onclick="choose(${i})"><b>${name}</b> ${id?'<small style="display:inline">'+id+'</small>':''}<small>${en}</small><svg viewBox="0 0 300 90">${hull(i)}</svg></button>`:'').join('')
+ if(rows)html+='<h4><i class="'+(country==='USA'?'us':'')+'"></i>'+catalog.find(s=>s.country===country).navy+'</h4>'+rows}
  $('#list').innerHTML=html||'未找到匹配的军舰'
 }
 function details(profile=false){
+ const currentPhoto=card.querySelector('figure.ship-photo')
  let [name,en,id,type,years,info,log]=fleet[selected],[key,date,story]=log[index],p=place(index)
  let others=fleet.map((f,i)=>i!==selected&&f[6].some(row=>row[0]===key)?`<button onclick="choose(${i},'${key}')">${f[0]}</button>`:'').join('')
  card.hidden=false
- card.innerHTML=`<section><button onclick="details(${!profile})">${profile?'‹ 返回事件':'‹ '+name+'档案'}</button><div></div>${selected===0?'<a class="archive" href="enterprise.html">完整档案 ↗</a>':''}<b>${profile?'航空母舰':p[3]}</b><button title="关闭详情" onclick="closeCard()">×</button></section>${scene(selected)}<div class="content"><h2>${profile?name:p[2]}</h2><em>${profile?en+'　'+id:date+'　 ·　'+Math.abs(p[1])+'°'+(p[1]<0?'S':'N')+'　'+Math.abs(p[0])+'°'+(p[0]<0?'W':'E')}</em>
+ card.innerHTML=`<section><button onclick="details(${!profile})">${profile?'‹ 返回事件':'‹ '+name+'档案'}</button><div></div>${archiveLink(selected)}<b>${profile?catalog[selected].type:p[3]}</b><button title="关闭详情" onclick="closeCard()">×</button></section><figure></figure><div class="content"><h2>${profile?name:p[2]}</h2><em>${profile?en+'　'+id:date+'　 ·　'+Math.abs(p[1])+'°'+(p[1]<0?'S':'N')+'　'+Math.abs(p[0])+'°'+(p[0]<0?'W':'E')}</em>
  ${profile?`<h3>${type} · ${years}</h3><p>${info}</p><h3>生涯事件</h3><div class="chips">${log.map((_,i)=>'<button onclick="go('+i+')">'+place(i)[2]+'</button>').join('')}</div>`:`
- ${key==='中'?'<h3>战役背景</h3><p>日军试图夺取中途岛，诱出美军航母决战。美军提前获悉进攻计划，在岛东北海域设伏。</p>':''}
+ ${battleInfo[key]?.background?'<h3>战役背景</h3><p>'+battleInfo[key].background+'</p>':''}
  <h3>${name} · ${p[3]==='战役'?'作战表现':'生涯记录'}</h3><p>${story}</p>
  ${others?'<h3>相关军舰</h3><div class="chips">'+others+'</div>':''}`}</div>`
  card.scrollTop=0
- phonePhoto()
+ const slot=card.querySelector('figure')
+ if(currentPhoto?.dataset.shipId===String(selected))slot.replaceWith(currentPhoto)
+ else showShipPhoto(slot,selected)
 }
 function render(profile=false){
  hideTip()
@@ -258,7 +261,7 @@ function render(profile=false){
  $('#pins').innerHTML=events().map((e,i)=>{
  let p=place(i),kind=p[3]==='战役'?0:['沉没','退役'].includes(p[3])?2:1
  return `<button data-event="${i}" aria-label="${e[1]} ${p[2]}" style="${pinStyle(i)}" class="pin ${['','port','end'][kind]} ${i===index?'sel':''}" onclick="go(${i})">${['⚔︎','⚓︎','◆'][kind]}${badge(i)}<span>${p[2]}</span></button>`}).join('')
- nav.innerHTML=events().map((e,i)=>`<button data-event="${i}" class="${i<=index?'done':''} ${i===index?'now':''}" onclick="go(${i})">${e[1].slice(0,7)}<i></i>${place(i)[2]}</button>`).join('')
+ nav.innerHTML=events().map((e,i)=>`<button title="${place(i)[2]}" data-event="${i}" class="${i<=index?'done':''} ${i===index?'now':''}" onclick="go(${i})">${e[1].slice(0,7)}<i></i>${battleInfo[e[0]]?.shortName||place(i)[2]}</button>`).join('')
  nav.scrollLeft=nav.children[index].offsetLeft-nav.offsetLeft-nav.clientWidth/2+44
  syncPhone();resize()
 }
@@ -300,12 +303,14 @@ canvas.onpointermove=e=>{
 window.onresize=()=>{if(mobile()!==tray.isConnected)phoneLayout();resize();draw();alignTime()}
 function openMapLink(){
  const link=location.hash.slice(1)
- const ship=/^ship-([0-6])$/.exec(link)
- if(ship)choose(Number(ship[1]))
- else if(link.startsWith('cv6-')){
-  const event=fleet[0][6].find(([key])=>encodeURIComponent(key)===link.slice(4))
-  if(event)choose(0,event[0])
- }
+ const legacy=/^ship-([0-9]+)$/.exec(link)
+ if(legacy&&fleet[Number(legacy[1])])return choose(Number(legacy[1]))
+ const target=/^vessel-([a-z0-9-]+)(?:\/(.+))?$/.exec(link)
+ const id=target?catalog.findIndex(s=>s.id===target[1]):link.startsWith('cv6-')?catalog.findIndex(s=>s.id==='enterprise'):-1
+ if(id<0)return
+ const code=target?target[2]:link.slice(4)
+ const event=fleet[id][6].find(([key])=>encodeURIComponent(key)===code)
+ choose(id,event?.[0])
 }
 initExplore();initMobile();render();home()
 window.addEventListener('hashchange',openMapLink)

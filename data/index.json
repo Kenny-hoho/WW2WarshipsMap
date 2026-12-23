@@ -1,0 +1,51 @@
+[
+  {
+    "id": "enterprise",
+    "country": "USA",
+    "page": "enterprise.html",
+    "name": "企业号",
+    "hull": "CV-6"
+  },
+  {
+    "id": "yorktown",
+    "country": "USA",
+    "page": "archive-yorktown.html",
+    "name": "约克城号",
+    "hull": "CV-5"
+  },
+  {
+    "id": "hornet",
+    "country": "USA",
+    "page": "archive-hornet.html",
+    "name": "大黄蜂号",
+    "hull": "CV-8"
+  },
+  {
+    "id": "akagi",
+    "country": "Japan",
+    "page": "archive-akagi.html",
+    "name": "赤城号",
+    "hull": ""
+  },
+  {
+    "id": "kaga",
+    "country": "Japan",
+    "page": "archive-kaga.html",
+    "name": "加贺号",
+    "hull": ""
+  },
+  {
+    "id": "soryu",
+    "country": "Japan",
+    "page": "archive-soryu.html",
+    "name": "苍龙号",
+    "hull": ""
+  },
+  {
+    "id": "hiryu",
+    "country": "Japan",
+    "page": "archive-hiryu.html",
+    "name": "飞龙号",
+    "hull": ""
+  }
+]

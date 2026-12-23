@@ -1,11 +1,25 @@
 function hull(id){
 let windows=Array.from({length:28},(_,i)=>'<path d="M'+(40+i*8)+' 65h4v2h-4z"/>').join('')
 return `<g fill="currentColor"><path d="M9 59L289 56L277 75L255 81H48L26 76Z M3 51H295V56H3Z M34 53V62H275V54Z"/>
-<g transform="translate(${[0,-8,6,-21,18,11,-30][id]} 0)"><path d="M145 51V41H156V34H171V28H182V37H191V47H206V52Z M133 49V32H151V49Z M130 30H151V34H130Z M163 31V21H180V30Z"/>
+<g transform="translate(${[0,-8,6,-21,18,11,-30][id]??0} 0)"><path d="M145 51V41H156V34H171V28H182V37H191V47H206V52Z M133 49V32H151V49Z M130 30H151V34H130Z M163 31V21H180V30Z"/>
 <path fill="none" stroke="currentColor" stroke-width="2" d="M171 29V1M161 10H181M165 17H177M164 34L171 9L179 31M188 45V17M149 46L156 16M204 50L212 33M42 51V26M65 51V32M258 51V23"/>
 <path d="M157 37H192V40H157Z M159 25H185V27H159Z M171 4l12 3-12 3Z"/></g>
 ${Array.from({length:7},(_,i)=>'<path transform="translate('+(20+i*16)+' 50)" d="M0 0L2 -6L5 -3H14V0Z"/>').join('')}
 <g fill="#162e3c">${windows}</g></g>`
+}
+function showShipPhoto(figure,id){
+ const {page,portrait}=catalog[id]
+ if(!portrait){figure.outerHTML=scene(id);return}
+ figure.className='ship-photo'
+ figure.dataset.shipId=id
+ const link=document.createElement('a'),img=new Image(),caption=document.createElement('figcaption')
+ link.href=page+'#gallery'
+ link.append(img,caption)
+ figure.append(link)
+ img.alt=portrait[1]
+ caption.textContent=portrait[1]+'　查看相册 ↗'
+ img.onerror=()=>{figure.outerHTML=scene(id)}
+ img.src=portrait[0]
 }
 function scene(id){
 let rnd=d3.randomLcg(47),waves='',cloud=''

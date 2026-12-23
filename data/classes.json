@@ -1,0 +1,42 @@
+[
+  {
+    "id": "yorktown",
+    "name": "约克城级",
+    "english": "YORKTOWN CLASS",
+    "country": "USA",
+    "type": "航空母舰",
+    "specs": {}
+  },
+  {
+    "id": "akagi",
+    "name": "赤城级",
+    "english": "AKAGI CLASS",
+    "country": "Japan",
+    "type": "航空母舰",
+    "specs": {}
+  },
+  {
+    "id": "kaga",
+    "name": "加贺级",
+    "english": "KAGA CLASS",
+    "country": "Japan",
+    "type": "航空母舰",
+    "specs": {}
+  },
+  {
+    "id": "soryu",
+    "name": "苍龙级",
+    "english": "SORYU CLASS",
+    "country": "Japan",
+    "type": "航空母舰",
+    "specs": {}
+  },
+  {
+    "id": "hiryu",
+    "name": "飞龙级",
+    "english": "HIRYU CLASS",
+    "country": "Japan",
+    "type": "航空母舰",
+    "specs": {}
+  }
+]

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "USA",
+    "name": "美国海军",
+    "english": "US NAVY"
+  },
+  {
+    "id": "Japan",
+    "name": "日本海军",
+    "english": "IJN"
+  }
+]

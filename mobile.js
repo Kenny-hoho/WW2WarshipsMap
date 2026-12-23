@@ -23,15 +23,6 @@ function alignTime(){
  const item=nav.children[index]
  if(item&&mobile())nav.scrollLeft=item.offsetLeft+(item.offsetWidth-nav.clientWidth)/2
 }
-function phonePhoto(){
- if(!mobile()||mode||selected!==0||!card.querySelector('figure')||!card.querySelector('em').textContent.includes('°'))return
- const photo={
-  舟:['020679d','1936 年 · 企业号下水后'],
-  中:['g32225','1942 年 6 月 4 日 · 中途岛海战'],
-  冲:['020608','1945 年 5 月 14 日 · 冲绳战役']
- }[events()[index][0]]
- if(photo)card.querySelector('figure').innerHTML=`<a href="enterprise.html#gallery"><img alt="${photo[1]}" src="cv6/${photo[0]}.jpg"><figcaption>${photo[1]}　查看相册 ↗</figcaption></a>`
-}
 function syncPhone(){
  if(!mobile())return
  if(!team.has(focusRoute)||mode!==2)focusRoute=-1
@@ -73,7 +64,7 @@ function phoneLayout(){
   $('aside section').append($('#help'))
   if(card.hidden){card.hidden=false;sheetLevel=1}
   snap(sheetLevel,false)
-  syncPhone();phonePhoto()
+  syncPhone()
  }else if(tray.isConnected){
   $('#speed').remove();$('#follow').remove();$('#finishTeam').remove()
   main.append(card,foot)

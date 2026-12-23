@@ -10,3 +10,8 @@ footer{position:absolute;bottom:0;width:100%;height:var(--bottom);background:#0b
 @media(max-width:740px){body{--bottom:112px;--top:55px}header em,#legend,footer small,header b{display:none}h1{font-size:19px}header button{padding:6px;font-size:12px}article{top:auto;bottom:calc(var(--bottom) + 7px);left:9px;width:calc(100% - 18px);max-height:32%;}article figure{display:none}article section{padding:7px 14px}.content{padding:10px 14px}h2{font-size:21px}#controls{top:10px;right:9px;left:auto;bottom:auto}#compass{width:54px;left:6px;top:10px}footer{padding:6px 9px}#ship{font-size:14px}}
 nav button{white-space:nowrap;min-width:88px} #list b{margin-right:5px} @media(max-width:740px){#controls button{height:33px;width:33px}}
 article,.pin{will-change:transform}
+
+#pins{isolation:isolate}
+.ship-photo a{display:block;background:#0d202e}
+.ship-photo img{display:block;width:100%;aspect-ratio:720/310;object-fit:cover}
+.ship-photo figcaption{top:6px;bottom:auto;color:#fff;background:#091c29dc;padding:4px 7px;border-radius:3px;font-size:12px}

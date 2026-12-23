@@ -5,7 +5,7 @@ a,button{text-decoration:none;color:inherit;cursor:pointer}button{border:0;backg
 .bar{height:62px;gap:30px}.brand{font:bold 20px SimSun,serif;letter-spacing:2px;color:var(--gold)}.bar span{font-size:13px;color:#9cb1bd}.back{margin-left:auto;font-size:14px}
 .hero{background:#0c2130;position:relative;isolation:isolate;overflow:hidden}
 .hero:before,.hero:after{content:'';position:absolute;inset:0;z-index:-1}
-.hero:before{background:url(020603.jpg) center 53%/cover;left:23%;filter:sepia(.2)}
+.hero:before{background:var(--cover,none) center 53%/cover;left:23%;filter:sepia(.2)}
 .hero:after{background:linear-gradient(90deg,#0c2130 23%,#0c2130db 34%,#0c213024 66%),linear-gradient(transparent 69%,#0c2130b0)}
 .hero .wrap{position:relative;color:white;padding:44px 0 41px}
 .eyebrow{font:12px Georgia;letter-spacing:2.8px;color:var(--gold)}
@@ -43,3 +43,5 @@ nav .wrap{gap:0;justify-content:space-between;width:96%}nav a{padding:12px 1px;f
 .columns,.gallery{grid-template-columns:1fr;gap:24px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px 0}.stats div:nth-child(3){border:0}
 .entry{display:block;position:relative}.entry a{position:absolute;right:0;top:21px}time{display:block;margin-bottom:6px}dialog img{height:55dvh}
 }
+
+.photo[hidden]{display:none}
