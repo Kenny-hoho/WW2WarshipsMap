@@ -217,21 +217,72 @@ function move(x,y,s,smooth=true){
 }
 function fit(smooth=true){
  resize()
- let xs=events().map((_,i)=>wrap(place(i)[0]-170)),ys=events().map((_,i)=>place(i)[1])
- let [l,r]=d3.extent(xs),[b,t]=d3.extent(ys)
- move(170+(l+r)/2,(t+b)/2,Math.max(1,Math.min((available-95)/(r-l),(h-85)/(t-b),11)),smooth)
+ const points=events().map((_,i)=>place(i))
+ if(!mode)events().forEach(([key],i)=>{
+  if(i)points.push(...legs(events()[i-1][0],key).slice(1,-1))
+ })
+ // Cut the longitude circle at its largest empty gap, including date-line crossings.
+ const xs=points.map(p=>p[0]).sort((a,b)=>a-b)
+ let l=xs[0],r=xs.at(-1)
+ for(let i=1;i<xs.length;i++){
+  if(xs[i]-xs[i-1]>360-(r-l)){l=xs[i];r=xs[i-1]+360}
+ }
+ const [b,t]=d3.extent(points,p=>p[1])
+ move((l+r)/2,(t+b)/2,Math.max(1,Math.min((available-95)/(r-l||1),(h-85)/(t-b||1),11)),smooth)
 }
 function home(){
  resize();move(171,15,Math.min(available/137,h/91),false)
 }
+// Preserve native disclosure state independently for career and comparison.
+const openGroups=new Map()
+function shipRow(i){
+ const [name,en,number]=fleet[i],type=catalog[i].type
+ const label=`<span><b>${name}</b>${number?' <span class="pennant">'+number+'</span>':''}<small>${en}</small></span>`
+ if(mode===2){
+  const on=team.has(i)
+  return `<button data-ship="${i}" style="--ship:${colors[i]}" aria-pressed="${on}" onclick="toggleShip(${i})" ${on&&team.size===1?'disabled':''}>${label}<i>${on?'✓':'＋'}</i></button>`
+ }
+ return `<button data-ship="${i}" class="${selected===i?'active':''}" onclick="choose(${i})">${label}<svg viewBox="0 0 300 90" aria-hidden="true"><title>${type}舰影示意</title>${hull(type)}</svg></button>`
+}
 function list(){
- if(mode)return modeList()
+ const root=$('#list')
+ if(root.dataset.tree)openGroups.set(root.dataset.tree,new Set([...root.querySelectorAll('details[open]')].map(d=>d.dataset.group)))
+ delete root.dataset.tree
  directory()
- let q=$('#query').value.trim().toLowerCase(),html=''
- for(const country of new Set(catalog.map(s=>s.country))){
- let rows=fleet.map(([name,en,id],i)=>catalog[i].country===country&&[name,en,id,en.normalize('NFD').replace(/[\u0300-\u036f]/g,'')].join(' ').toLowerCase().includes(q)?`<button data-ship="${i}" class="${selected===i?'active':''}" onclick="choose(${i})"><b>${name}</b> ${id?'<small style="display:inline">'+id+'</small>':''}<small>${en}</small><svg viewBox="0 0 300 90">${hull(i)}</svg></button>`:'').join('')
- if(rows)html+='<h4><i class="'+(country==='USA'?'us':'')+'"></i>'+catalog.find(s=>s.country===country).navy+'</h4>'+rows}
- $('#list').innerHTML=html||'未找到匹配的军舰'
+ if(mode===1)return battleList()
+ const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s-]/g,'')
+ const query=normalize($('#query').value)
+ const ids=fleet.map((_,i)=>i)
+ if(query){
+  root.innerHTML=ids.filter(i=>normalize(fleet[i].slice(0,4).join(' ')).includes(query)).map(shipRow).join('')||'未找到匹配的军舰'
+  return
+ }
+ root.dataset.tree=String(mode)
+ const opened=openGroups.get(root.dataset.tree)
+ function group(key,title,ships,content){
+  const count=mode===2?ships.filter(i=>team.has(i)).length+' / '+ships.length:ships.length+' 艘'
+  return `<details data-group="${key}" ${opened?.has(key)?'open':''}><summary>${title}<small>${count}</small></summary>${content}</details>`
+ }
+ function by(field,ships){
+  const groups=new Map()
+  for(const id of ships){
+   const key=catalog[id][field]
+   if(!groups.has(key))groups.set(key,[])
+   groups.get(key).push(id)
+  }
+  return groups
+ }
+ let html=''
+ for(const [country,ships] of by('country',ids)){
+  const flag={USA:'us',Japan:'jp'}[country]
+  const title=(flag?'<i class="'+flag+'"></i>':'')+catalog[ships[0]].navy
+  let types=''
+  for(const [type,members] of by('type',ships)){
+   types+=group(country+'-'+type,type,members,members.map(shipRow).join(''))
+  }
+  html+=group(country,title,ships,types)
+ }
+ root.innerHTML=html
 }
 function details(profile=false){
  const currentPhoto=card.querySelector('figure.ship-photo')
@@ -259,7 +310,7 @@ function render(profile=false){
  if(mode)$('#ship').textContent=mode===1?'战役时间轴':'对比 · '+team.size+' 艘'
  $('#count').textContent=(index+1)+' / '+events().length
  $('#pins').innerHTML=events().map((e,i)=>{
- let p=place(i),kind=p[3]==='战役'?0:['沉没','退役'].includes(p[3])?2:1
+ let p=place(i),kind=p[3]==='战役'?0:['沉没','退役','拆解'].includes(p[3])?2:1
  return `<button data-event="${i}" aria-label="${e[1]} ${p[2]}" style="${pinStyle(i)}" class="pin ${['','port','end'][kind]} ${i===index?'sel':''}" onclick="go(${i})">${['⚔︎','⚓︎','◆'][kind]}${badge(i)}<span>${p[2]}</span></button>`}).join('')
  nav.innerHTML=events().map((e,i)=>`<button title="${place(i)[2]}" data-event="${i}" class="${i<=index?'done':''} ${i===index?'now':''}" onclick="go(${i})">${e[1].slice(0,7)}<i></i>${battleInfo[e[0]]?.shortName||place(i)[2]}</button>`).join('')
  nav.scrollLeft=nav.children[index].offsetLeft-nav.offsetLeft-nav.clientWidth/2+44

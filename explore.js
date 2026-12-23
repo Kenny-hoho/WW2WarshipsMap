@@ -56,17 +56,12 @@ function toggleShip(id){
  }else team.add(id)
  rebuild(key)
 }
-function modeList(){
- directory()
+function battleList(){
  const q=$('#query').value.trim().toLowerCase()
- const rows=mode===1?grouped.map(([k,date],i)=>{
+ const rows=grouped.map(([k,date],i)=>{
   const name=places[k][2]
   return (name+namesAt(i)+date).includes(q)?
    `<button data-event="${i}" class="${index===i?'active':''}" onclick="go(${i});$('aside').classList.remove('open')"><b>${name}</b><small>${date}　·　${shipsAt(i).length} 艘</small></button>`:''
- }):fleet.map(([n,en,hull],id)=>{
-  if(!(n+en+hull).toLowerCase().includes(q))return ''
-  const on=team.has(id)
-  return `<button data-ship="${id}" style="--ship:${colors[id]}" aria-pressed="${on}" onclick="toggleShip(${id})" ${on&&team.size===1?'disabled':''}><b>${n}</b><small>${en}</small><i>${on?'✓':'＋'}</i></button>`
  })
  $('#list').innerHTML=rows.join('')||'未找到匹配记录'
 }
@@ -96,7 +91,20 @@ function segment(a,b,bend=0){
 // Schematic waypoints only. Both rendering and playback use this same path.
 function legs(a,b){
  const canal=[[-74,34],[-70,23],[-74,19],[-76,15],[-79.9,9.4],[-79.55,8.9],[-79.6,6],[-85,5],[-105,9]]
- if(a==='舟')return [places[a],...canal,[-124,14],places[b]]
+ const gibraltar=[[-6,36],[-3,36],[1,37.5],[9,38.3]]
+ if(a==='昆西'&&b==='日历')return [places[a],[-12,38],...gibraltar,places[b]]
+ if(a==='日历'&&b==='包厘')return [places[a],...gibraltar.slice().reverse(),[-11,40],[-11,52],[-6,55],[-12,52],[-12,39],...gibraltar,places[b]]
+ if(a==='包厘'&&b==='圣迭戈')return [places[a],...gibraltar.reverse(),[-14,35],...canal.slice(1),[-115,20],places[b]]
+ if(b==='塔科马'||b==='普吉特')return [places[a],...canal,[-124,20],[-126,48],[-123,48.2],places[b]]
+ if(a==='普吉特')return [places[a],[-123,48.2],[-126,48],places[b]]
+ if(a==='舟'&&b!=='诺福克')return [places[a],...canal,[-124,14],places[b]]
+ if(a==='纽波特'&&b==='阿克拉')return [places[a],[-39,25],[-19,13],[-13,3],places[b]]
+ if(a==='阿克拉')return [places[a],[-13,3],[-19,15],places[b]]
+ if(a==='火炬')return [places[a],[-12,40],[-12,57],[0,61],places[b]]
+ if(a==='领袖')return [places[a],[-8,61],[-48,40],places[b]]
+ if(a==='拉包'&&b==='锡'||a==='拉袭'&&b==='锡兰')return [places[a],[153,-6],[151,-11],[140,-11],[110,-13],[93,-7],places[b]]
+ if(a==='锡'&&b==='珊')return [places[a],[93,-7],[110,-13],[140,-11],[145,-11],places[b]]
+ if(a==='沙邦')return [places[a],[94,2],[105,-9],[114,-9],places[b]]
  if(b==='退')return [places[a],[152,24],[-170,19],[-124,14],...canal.reverse(),places[b]]
  if(b==='达'&&a==='拉包')return [places[a],[153,-6],[151,-11],[142,-11],places[b]]
  if(b==='达'&&a==='威攻')return [places[a],[134.5,7.3],[126,1],[126,-7],places[b]]

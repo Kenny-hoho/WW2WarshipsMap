@@ -38,5 +38,84 @@
     "country": "Japan",
     "type": "航空母舰",
     "specs": {}
+  },
+  {
+    "id": "lexington",
+    "name": "列克星敦级",
+    "country": "USA",
+    "english": "LEXINGTON CLASS",
+    "type": "航空母舰",
+    "specs": {
+      "舰长": "270.66 米",
+      "推进方式": "蒸汽轮机发电，电动机驱动四轴",
+      "设计功率": "180,000 轴马力",
+      "早期舰载机": "81 架",
+      "初期舰炮": "8 门 203 毫米炮、12 门 127 毫米炮"
+    }
+  },
+  {
+    "id": "ranger",
+    "name": "突击者级",
+    "country": "USA",
+    "english": "RANGER CLASS",
+    "type": "航空母舰",
+    "specs": {}
+  },
+  {
+    "id": "wasp",
+    "name": "黄蜂级",
+    "country": "USA",
+    "english": "WASP CLASS",
+    "type": "航空母舰",
+    "specs": {}
+  },
+  {
+    "id": "shokaku",
+    "name": "翔鹤级",
+    "country": "Japan",
+    "english": "SHŌKAKU CLASS",
+    "type": "航空母舰",
+    "specs": {
+      "舰长": "257.5 米",
+      "飞行甲板": "约 242 × 29 米",
+      "动力": "四轴蒸汽轮机，160,000 轴马力",
+      "航速": "约 34 节",
+      "续航力": "18 节时 9,700 海里",
+      "编制人数": "约 1,660 人",
+      "设计载机": "常用 72 架，备用 12 架",
+      "高射炮": "8 座双联装 127 毫米炮",
+      "初期近程防空": "12 座三联装 25 毫米炮"
+    }
+  },
+  {
+    "id": "taiho",
+    "name": "大凤级",
+    "country": "Japan",
+    "english": "TAIHŌ CLASS",
+    "type": "航空母舰",
+    "specs": {}
+  },
+  {
+    "id": "shinano",
+    "name": "信浓级",
+    "country": "Japan",
+    "english": "SHINANO CLASS",
+    "type": "航空母舰",
+    "specs": {}
+  },
+  {
+    "id": "unryu",
+    "name": "云龙级",
+    "country": "Japan",
+    "english": "UNRYŪ CLASS",
+    "type": "航空母舰",
+    "specs": {
+      "舰长": "227.35 米",
+      "舰宽": "22 米",
+      "飞行甲板": "约 216.9 × 27 米",
+      "升降机": "2 座",
+      "原拟航空队": "零式战斗机 27 架、彗星 12 架、天山 9 架",
+      "高射炮": "6 座双联装 127 毫米炮"
+    }
   }
 ]

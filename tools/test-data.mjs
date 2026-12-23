@@ -17,7 +17,8 @@ function run(command,expected='OK'){
 function batch(value){fs.writeFileSync(file('batch.json'),JSON.stringify(value))}
 try{
  for(const name of ['tools','data','cv6','photos'])fs.cpSync(path.join(root,name),file(name),{recursive:true})
- const files=['soryu','hiryu'].map(s=>'data/ships/Japan/'+s+'.json')
+ const last=JSON.parse(fs.readFileSync(file('data/index.json'),'utf8')).slice(-2)
+ const files=last.map(s=>'data/ships/'+s.country+'/'+s.id+'.json')
  const ships=files.map(f=>JSON.parse(fs.readFileSync(file(f),'utf8')))
  for(const f of files)fs.unlinkSync(file(f))
  run('build')
@@ -32,7 +33,7 @@ try{
  assert.equal(fs.readFileSync(file('data.js'),'utf8'),before)
  assert(files.every(f=>!fs.existsSync(file(f))))
  run('import');run('check')
- for(const name of ['data.js','enterprise.html','archive-hiryu.html','archive-soryu.html']){
+ for(const name of ['data.js','enterprise.html',...last.map(s=>s.page)]){
   const read=f=>fs.readFileSync(f,'utf8').replaceAll('\r','')
   assert.equal(read(file(name)),read(path.join(root,name)))
  }

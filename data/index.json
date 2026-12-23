@@ -47,5 +47,82 @@
     "page": "archive-hiryu.html",
     "name": "飞龙号",
     "hull": ""
+  },
+  {
+    "id": "lexington-cv2",
+    "country": "USA",
+    "page": "archive-lexington-cv2.html",
+    "name": "列克星敦号",
+    "hull": "CV-2"
+  },
+  {
+    "id": "saratoga-cv3",
+    "country": "USA",
+    "page": "archive-saratoga-cv3.html",
+    "name": "萨拉托加号",
+    "hull": "CV-3"
+  },
+  {
+    "id": "ranger-cv4",
+    "country": "USA",
+    "page": "archive-ranger-cv4.html",
+    "name": "突击者号",
+    "hull": "CV-4"
+  },
+  {
+    "id": "wasp-cv7",
+    "country": "USA",
+    "page": "archive-wasp-cv7.html",
+    "name": "黄蜂号",
+    "hull": "CV-7"
+  },
+  {
+    "id": "shokaku",
+    "country": "Japan",
+    "page": "archive-shokaku.html",
+    "name": "翔鹤号",
+    "hull": ""
+  },
+  {
+    "id": "zuikaku",
+    "country": "Japan",
+    "page": "archive-zuikaku.html",
+    "name": "瑞鹤号",
+    "hull": ""
+  },
+  {
+    "id": "taiho",
+    "country": "Japan",
+    "page": "archive-taiho.html",
+    "name": "大凤号",
+    "hull": ""
+  },
+  {
+    "id": "shinano",
+    "country": "Japan",
+    "page": "archive-shinano.html",
+    "name": "信浓号",
+    "hull": ""
+  },
+  {
+    "id": "unryu",
+    "country": "Japan",
+    "page": "archive-unryu.html",
+    "name": "云龙号",
+    "hull": ""
+  },
+  {
+    "id": "amagi",
+    "country": "Japan",
+    "page": "archive-amagi.html",
+    "name": "天城号",
+    "hull": ""
+  },
+  {
+    "id": "katsuragi",
+    "country": "Japan",
+    "page": "archive-katsuragi.html",
+    "name": "葛城号",
+    "hull": ""
   }
 ]
