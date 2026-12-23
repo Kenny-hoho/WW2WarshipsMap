@@ -309,7 +309,7 @@ function setupMap(){
    const pin=e.target.closest('.pin')
    gesture={x,y,pin:pin?Number(pin.dataset.event):undefined,time:e.timeStamp,vx:0,vy:0,
     dismiss:$('aside').classList.contains('open')||!$('#panel').hidden}
-   gesture.edge=e.pointerType==='touch'&&!measuring&&!gesture.dismiss&&x<=Math.min(110,main.clientWidth*.25)
+   gesture.edge=e.pointerType==='touch'&&!measuring&&!gesture.dismiss&&x<=48
   }else{
    clearTimeout(lastTap?.action);lastTap=null;gesture.drag=true;gesture.multi=true;gesture.edge=false
    gesture.pinch=fingers.size===2?[{time:e.timeStamp,scale}]:null
@@ -322,10 +322,10 @@ function setupMap(){
   if(!g.drag&&Math.hypot(x-g.x,y-g.y)<7)return
   g.drag=true
   clearTimeout(lastTap?.action);lastTap=null
-  // Hold the map still only while a leftward swipe is being resolved.
+  // Hold the map still only while a rightward swipe is being resolved.
   if(g.edge){
-   const left=g.x-x
-   if(left>Math.abs(y-g.y)*1.5){
+   const right=x-g.x
+   if(right>Math.abs(y-g.y)*1.5){
     fingers.set(e.pointerId,[x,y])
     return
    }
@@ -356,8 +356,8 @@ function setupMap(){
   if(g.dismiss)return
   if(g.multi){pinchMomentum(g,e.timeStamp);return}
   if(g.edge){
-   const [x,y]=local(e),left=g.x-x
-   if(left>=Math.max(14,Math.min(32,g.x*.6))&&left>Math.abs(y-g.y)*1.5){
+   const [x,y]=local(e),right=x-g.x
+   if(right>=32&&right>Math.abs(y-g.y)*1.5){
     clearTimeout(lastTap?.action);lastTap=null
     openedBySwipe=true
     $('aside').classList.add('open')
