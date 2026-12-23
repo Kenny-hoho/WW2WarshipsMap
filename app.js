@@ -108,7 +108,7 @@ function resize(){
  const phone=mobile()&&tray.isConnected
  const side=phone&&sideView()
  w=side&&sheetLevel===1?tray.offsetLeft:main.clientWidth
- h=phone?(side&&sheetLevel!==0?main.clientHeight:Math.max(120,tray.offsetTop)):$('footer').offsetTop
+ h=phone?(side&&sheetLevel!==0?main.clientHeight:sheetMapHeight||Math.max(120,tray.offsetTop)):$('footer').offsetTop
  available=w-(card.hidden||mobile()?0:card.offsetWidth+25)
  if(mobile()){main.style.setProperty("--map-height",h+"px");main.style.setProperty("--map-width",w+"px")}
  let r=Math.min(devicePixelRatio,2)

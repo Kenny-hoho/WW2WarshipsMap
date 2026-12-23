@@ -8,7 +8,16 @@
  #menu,#layers{width:44px;height:44px;padding:0;font-size:20px;border:none}
  #layers{font-size:0}
  #layers:after{content:"图层";font:14px "Microsoft YaHei";color:var(--gold)}
- aside{touch-action:pan-y pinch-zoom;width:min(86vw,340px);padding:12px 15px;box-shadow:0 0 0 100vw #02111d66}
+ aside{display:block;touch-action:pan-y pinch-zoom;width:min(86vw,340px);padding:12px 15px;visibility:hidden;transform:translate3d(-100%,0,0);transition:transform .26s cubic-bezier(.22,.75,.25,1),visibility 0s .26s}
+ aside.open{visibility:visible;transform:translate3d(0,0,0);transition-delay:0s}
+ aside.sliding{visibility:visible;transition:none}
+ aside+main:after{content:"";position:absolute;inset:0;pointer-events:none;background:#02111d66;z-index:5;opacity:0;transition:opacity .26s}
+ aside.open+main:after{opacity:1}
+ aside.sliding+main:after{opacity:var(--shade);transition:none}
+ main>canvas,#pins{translate:0 var(--map-shift,0px)}
+ @media(prefers-reduced-motion:reduce){
+  aside,aside+main:after{transition:none}
+ }
  aside section:before{content:'⚓︎';color:var(--gold);font:24px Georgia}
  aside #help{height:44px;color:#efce98}
  #query{font-size:16px}
@@ -56,19 +65,27 @@
  #tray article .archive{padding:8px 10px}
  #tray figure img{display:block;width:100%;max-height:32dvh;object-fit:contain;background:#0d202e}
  #tray figure a figcaption{padding:4px 7px;color:#fff;background:#091c29dc;font-size:12px}
- #tray[data-level="2"] figure{display:block;margin:0}
- #tray[data-level="0"] :is(nav,article,#routes){display:none}
- #tray[data-level="1"] article h3{margin-top:12px}
- #tray[data-level="1"] article .content{padding-top:10px}
- #tray[data-level="1"] article h2{font-size:20px}
- #tray[data-level="1"] article em{font-size:12px}
+ #tray{--reveal:0}
+ #tray[data-level="2"]{--reveal:1}
+ #tray.moving{border-radius:calc(18px * (1 - var(--reveal))) calc(18px * (1 - var(--reveal))) 0 0}
+ #tray.moving article{overflow:hidden;overflow-anchor:none}
+ #tray article figure{display:flex;align-items:center;margin:0;overflow:hidden;height:calc(min(43.0556vw,32dvh) * var(--reveal));opacity:var(--reveal);visibility:hidden}
+ #tray article figure>a,#tray article figure>svg{width:100%;flex:none}
+ #tray article figcaption{opacity:clamp(0,var(--reveal) * 3 - 2,1)}
+ #tray.moving article figure,#tray[data-level="2"] article figure{visibility:visible}
+ #tray[data-level="0"]:not(.moving) :is(nav,article,#routes){display:none}
+ #tray[data-level="0"].moving footer{padding-bottom:6px}
+ #tray article h3{margin-top:calc(12px + 6px * var(--reveal))}
+ #tray article .content{padding-top:calc(10px + 4px * var(--reveal))}
+ #tray article h2{font-size:calc(20px + 1px * var(--reveal))}
+ #tray article em{font-size:calc(12px + 1px * var(--reveal))}
 }
 @media(max-width:740px) and (max-height:700px){
  #tray[data-level="1"]{height:50%}
- #tray[data-level="1"] nav{padding:2px 0 5px}
- #tray[data-level="1"] nav button{font-size:12px}
- #tray[data-level="1"] nav i{margin:3px auto}
- #tray[data-level="1"] nav button:before{top:24px}
+ #tray nav{padding:2px 0 5px}
+ #tray nav button{font-size:12px}
+ #tray nav i{margin:3px auto}
+ #tray nav button:before{top:24px}
 }
 
 @media(max-width:740px), (pointer:coarse) and (orientation:landscape) and (max-height:550px) and (max-width:1100px){
@@ -121,7 +138,7 @@
  #tray[data-level="0"]{left:auto;width:min(100%,380px);border-radius:15px 0 0}
  #tray[data-level="2"]{width:100%}
  #tray article{left:0;bottom:auto}
- #tray article figure{display:none}
+ #tray article figure{height:calc(30vh * var(--reveal))}
  #tray article .content h2{font-size:20px}
  #tray footer{padding-inline:6px}
  #tray footer section{height:38px}
@@ -131,7 +148,7 @@
  #tray nav button{font-size:12px;min-width:0}
  #tray nav button:before{top:25px}
  #tray nav i{margin:3px auto}
- #tray[data-level="2"] figure img{height:30vh}
+ #tray article figure img{height:30vh}
  #controls{left:calc(var(--map-width) - 52px);right:auto}
  #readout{left:10px;top:auto;bottom:8px}
  #compass{width:45px;left:6px;top:8px}

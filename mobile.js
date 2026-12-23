@@ -5,19 +5,73 @@ tray.innerHTML=`<button id="grip" aria-label="拖动或点按切换详情高度"
 let foot
 let sheetLevel=1,focusRoute=-1,routePaths=[],dragSheet=null
 const routeCtx=document.createElement('canvas').getContext('2d')
-function snap(level,paint=true){
- sheetLevel=level
- const previous=tray.getBoundingClientRect().top
- tray.dataset.level=level
- tray.style.removeProperty('height')
- tray.querySelector('#grip').setAttribute('aria-label',['展开事件详情','全屏查看详情','返回半屏地图'][level])
- if(paint){
-  if(!sideView()&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   const dy=previous-tray.getBoundingClientRect().top
-   if(dy)tray.animate([{translate:'0 '+dy+'px'},{translate:'0 0'}],{duration:190,easing:'ease-out'})
-  }
-  resize();draw();alignTime()
+const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)')
+let sheetFrame=0,sheetMapHeight=0
+function resetSheetMotion(){
+ cancelAnimationFrame(sheetFrame)
+ sheetFrame=sheetMapHeight=0
+ tray.classList.remove('moving')
+ for(const key of ['height','width','--reveal'])tray.style.removeProperty(key)
+ main.style.removeProperty('--map-shift')
+}
+function sheetMetrics(){
+ const full=main.clientHeight,side=sideView()
+ const half=innerHeight<=700&&innerWidth<=740?full*.5:Math.min(full*.47,455)
+ return {full,side,half,minimum:70+parseFloat(getComputedStyle(tray).paddingBottom)}
+}
+function showSheet(height,reveal,width){
+ tray.style.height=height+'px'
+ tray.style.setProperty('--reveal',Math.min(1,Math.max(0,reveal)))
+ if(width)tray.style.width=width+'px'
+}
+function startSheetMotion(metrics){
+ cancelAnimationFrame(sheetFrame)
+ sheetFrame=0
+ tray.classList.add('moving')
+ if(!metrics.side)sheetMapHeight=h
+ alignTime()
+}
+function positionSheet(height,metrics,reveal,width){
+ const {full,half,side}=metrics
+ if(!side&&full-height>sheetMapHeight+1){
+  // Grow only to the next stop so opening the photo never changes the map zoom.
+  sheetMapHeight=Math.ceil(full-(height>=half?half:metrics.minimum))
+  resize();draw()
  }
+ showSheet(height,reveal??(height-half)/(full-half),width)
+ if(!side)main.style.setProperty('--map-shift',(Math.max(120,full-height)-sheetMapHeight)/2+'px')
+}
+function snap(level,paint=true){
+ const from=tray.getBoundingClientRect()
+ const before=Number(getComputedStyle(tray).getPropertyValue('--reveal'))
+ const animate=tray.hasAttribute('data-level')&&!reduceMotion.matches
+ resetSheetMotion()
+ sheetLevel=level
+ tray.dataset.level=level
+ tray.querySelector('#grip').setAttribute('aria-label',['展开事件详情','全屏查看详情','返回半屏地图'][level])
+ if(level!==2)card.scrollTop=0
+ const to=tray.getBoundingClientRect()
+ const reveal=level===2?1:0
+ if(!animate||(from.height===to.height&&from.width===to.width&&before===reveal)){
+  if(paint){resize();draw();alignTime()}
+  return
+ }
+ const metrics=sheetMetrics()
+ startSheetMotion(metrics)
+ const start=performance.now()
+ const duration=Math.min(310,170+Math.max(Math.abs(to.height-from.height),Math.abs(to.width-from.width))*.32)
+ function settle(time){
+  const t=Math.min(1,Math.max(0,(time-start)/duration))
+  if(t===1){
+   resetSheetMotion()
+   resize();draw();alignTime()
+   return
+  }
+  const mix=(a,b)=>a+(b-a)*(1-(1-t)**3)
+  positionSheet(mix(from.height,to.height),metrics,mix(before,reveal),metrics.side?mix(from.width,to.width):0)
+  sheetFrame=requestAnimationFrame(settle)
+ }
+ settle(start)
 }
 function alignTime(){
  const item=nav.children[index]
@@ -53,6 +107,9 @@ function highlightRoute(id){
  draw()
 }
 function phoneLayout(){
+ resetSheetMotion()
+ endSlide()
+ tray.removeAttribute('data-level')
  $('aside').classList.remove('open')
  if(mobile()){
   if(!$('#speed')){
@@ -105,10 +162,26 @@ function openTeam(){
 }
 function closeTeam(){$('aside').classList.remove('open')}
 
+function slideDirectory(dx){
+ if(reduceMotion.matches)return
+ const panel=$('aside')
+ const width=panel.offsetWidth
+ const x=Math.max(-width,Math.min(0,dx-(panel.classList.contains('open')?0:width)))
+ panel.classList.add('sliding')
+ panel.style.transform='translate3d('+x+'px,0,0)'
+ main.style.setProperty('--shade',1+x/width)
+}
+function endSlide(){
+ const panel=$('aside')
+ panel.classList.remove('sliding')
+ panel.style.removeProperty('transform')
+ main.style.removeProperty('--shade')
+}
 function setupDirectorySwipe(){
  const panel=$('aside')
  let start
  panel.addEventListener('pointerdown',e=>{
+  if(start)endSlide()
   start=mobile()&&panel.classList.contains('open')&&e.pointerType==='touch'&&e.isPrimary
    ?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
  })
@@ -116,13 +189,18 @@ function setupDirectorySwipe(){
   if(!start||e.pointerId!==start.id)return
   const dx=start.x-e.clientX,dy=Math.abs(e.clientY-start.y)
   // Leave vertical scrolling and rightward gestures to the browser.
-  if(Math.hypot(dx,dy)>=10&&dx<=dy*1.5)start=null
+  if(Math.hypot(dx,dy)<7&&!start.drag)return
+  if(!start.drag&&dx<=dy*1.5){start=null;return}
+  start.drag=true
+  slideDirectory(-dx)
  })
- panel.addEventListener('pointercancel',()=>{start=null})
+ panel.addEventListener('pointercancel',()=>{start=null;endSlide()})
  panel.addEventListener('pointerup',e=>{
   if(!start||e.pointerId!==start.id)return
   const dx=start.x-e.clientX,dy=Math.abs(e.clientY-start.y)
+  if(start.drag)directorySwiped=true
   start=null
+  endSlide()
   if(dx>=32&&dx>dy*1.5){
    directorySwiped=true
    closeTeam()
@@ -133,7 +211,12 @@ function setupDirectorySwipe(){
 function dragPanel(d,y,time){
  d.v=(y-d.prev)/Math.max(1,time-d.time)
  d.time=time;d.prev=y
- if(!sideView())tray.style.height=Math.max(70,Math.min(main.clientHeight,d.height+d.y-y))+'px'
+ if(sideView())return
+ if(!d.metrics){
+  d.metrics=sheetMetrics()
+  startSheetMotion(d.metrics)
+ }
+ positionSheet(Math.max(d.metrics.minimum,Math.min(d.metrics.full,d.height+d.y-y)),d.metrics)
 }
 function releasePanel(d,time){
  const dy=d.y-d.prev
@@ -146,6 +229,7 @@ function setupSheet(){
  grip.onclick=()=>snap(sheetLevel===2?1:sheetLevel+1)
  // The header is draggable. Full-page text keeps native scrolling until it reaches the top.
  tray.addEventListener('touchstart',e=>{
+  if(dragSheet?.drag)snap(sheetLevel)
   dragSheet=null
   if(e.touches.length!==1||e.target.closest('#routes,nav'))return
   const y=e.touches[0].clientY
@@ -253,7 +337,7 @@ function setupTimeline(){
 
 let fingers=new Map(),gesture,panFrame,lastTap,directorySwiped=false
 function cancelPan(){cancelAnimationFrame(panFrame);panFrame=null}
-function clearMapInput(){cancelPan();clearTimeout(lastTap?.action);gesture=null;lastTap=null;fingers.clear()}
+function clearMapInput(){if(gesture?.edge)endSlide();cancelPan();clearTimeout(lastTap?.action);gesture=null;lastTap=null;fingers.clear()}
 function momentum(vx,vy){
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
  let prev=performance.now()
@@ -337,7 +421,9 @@ function setupMap(){
     dismiss:$('aside').classList.contains('open')||!$('#panel').hidden}
    gesture.edge=e.pointerType==='touch'&&!measuring&&!gesture.dismiss&&x<=48
   }else{
-   clearTimeout(lastTap?.action);lastTap=null;gesture.drag=true;gesture.multi=true;gesture.edge=false
+   clearTimeout(lastTap?.action);lastTap=null;gesture.drag=true;gesture.multi=true
+   if(gesture.edge)endSlide()
+   gesture.edge=false
    gesture.pinch=fingers.size===2?[{time:e.timeStamp,scale}]:null
   }
  })
@@ -351,7 +437,9 @@ function setupMap(){
   // Hold the map still only while a rightward swipe is being resolved.
   if(g.edge){
    const right=x-g.x
-   if(right>Math.abs(y-g.y)*1.5){
+   if(g.sliding||right>Math.abs(y-g.y)*1.5){
+    g.sliding=true
+    slideDirectory(right)
     fingers.set(e.pointerId,[x,y])
     return
    }
@@ -382,6 +470,7 @@ function setupMap(){
   if(g.dismiss)return
   if(g.multi){pinchMomentum(g,e.timeStamp);return}
   if(g.edge){
+   endSlide()
    const [x,y]=local(e),right=x-g.x
    if(right>=32&&right>Math.abs(y-g.y)*1.5){
     clearTimeout(lastTap?.action);lastTap=null
@@ -393,7 +482,7 @@ function setupMap(){
   if(!g.drag)mapTap(g,...local(e))
   else if(e.timeStamp-g.time<80&&Math.hypot(g.vx,g.vy)>.15)momentum(g.vx,g.vy)
  })
- main.addEventListener('lostpointercapture',e=>{if(fingers.delete(e.pointerId)&&!fingers.size)gesture=null})
+ main.addEventListener('lostpointercapture',e=>{if(fingers.delete(e.pointerId)&&!fingers.size){if(gesture?.edge)endSlide();gesture=null}})
  main.addEventListener('pointercancel',clearMapInput)
  main.addEventListener('click',e=>{
   if(mobile()&&e.detail&&e.target.closest('.pin'))e.stopPropagation()
