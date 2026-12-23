@@ -8,7 +8,7 @@
  #menu,#layers{width:44px;height:44px;padding:0;font-size:20px;border:none}
  #layers{font-size:0}
  #layers:after{content:"图层";font:14px "Microsoft YaHei";color:var(--gold)}
- aside{width:min(86vw,340px);padding:12px 15px;box-shadow:0 0 0 100vw #02111d66}
+ aside{touch-action:pan-y pinch-zoom;width:min(86vw,340px);padding:12px 15px;box-shadow:0 0 0 100vw #02111d66}
  aside section:before{content:'⚓︎';color:var(--gold);font:24px Georgia}
  aside #help{height:44px;color:#efce98}
  #query{font-size:16px}

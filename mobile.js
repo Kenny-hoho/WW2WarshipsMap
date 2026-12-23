@@ -78,6 +78,7 @@ function phoneLayout(){
 }
 function initMobile(){
  foot=$('footer')
+ setupDirectorySwipe()
  setupTimeline()
  setupMap()
  setupSheet()
@@ -85,11 +86,11 @@ function initMobile(){
  phoneQuery.addEventListener('change',()=>{phoneLayout();resize();draw()})
 
  // Ignore a compatibility click from the swipe, but never the next tap.
- document.addEventListener('pointerdown',()=>{openedBySwipe=false},true)
+ document.addEventListener('pointerdown',()=>{directorySwiped=false},true)
  document.addEventListener('click',e=>{
   if(!mobile())return
-  if(openedBySwipe&&e.detail&&main.contains(e.target)){
-   openedBySwipe=false
+  if(directorySwiped&&e.detail&&e.target.closest('main,aside')){
+   directorySwiped=false
    e.stopPropagation()
    return
   }
@@ -103,6 +104,31 @@ function openTeam(){
  $('aside').classList.add('open')
 }
 function closeTeam(){$('aside').classList.remove('open')}
+
+function setupDirectorySwipe(){
+ const panel=$('aside')
+ let start
+ panel.addEventListener('pointerdown',e=>{
+  start=mobile()&&panel.classList.contains('open')&&e.pointerType==='touch'&&e.isPrimary
+   ?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
+ })
+ panel.addEventListener('pointermove',e=>{
+  if(!start||e.pointerId!==start.id)return
+  const dx=start.x-e.clientX,dy=Math.abs(e.clientY-start.y)
+  // Leave vertical scrolling and rightward gestures to the browser.
+  if(Math.hypot(dx,dy)>=10&&dx<=dy*1.5)start=null
+ })
+ panel.addEventListener('pointercancel',()=>{start=null})
+ panel.addEventListener('pointerup',e=>{
+  if(!start||e.pointerId!==start.id)return
+  const dx=start.x-e.clientX,dy=Math.abs(e.clientY-start.y)
+  start=null
+  if(dx>=32&&dx>dy*1.5){
+   directorySwiped=true
+   closeTeam()
+  }
+ })
+}
 
 function dragPanel(d,y,time){
  d.v=(y-d.prev)/Math.max(1,time-d.time)
@@ -225,7 +251,7 @@ function setupTimeline(){
  }
 }
 
-let fingers=new Map(),gesture,panFrame,lastTap,openedBySwipe=false
+let fingers=new Map(),gesture,panFrame,lastTap,directorySwiped=false
 function cancelPan(){cancelAnimationFrame(panFrame);panFrame=null}
 function clearMapInput(){cancelPan();clearTimeout(lastTap?.action);gesture=null;lastTap=null;fingers.clear()}
 function momentum(vx,vy){
@@ -359,7 +385,7 @@ function setupMap(){
    const [x,y]=local(e),right=x-g.x
    if(right>=32&&right>Math.abs(y-g.y)*1.5){
     clearTimeout(lastTap?.action);lastTap=null
-    openedBySwipe=true
+    directorySwiped=true
     $('aside').classList.add('open')
     return
    }
