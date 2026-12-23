@@ -1,8 +1,8 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>舰历海图 · WWII Naval Atlas</title>
-<link rel="stylesheet" href="style.css?v=directory1"><link rel="stylesheet" href="explore.css"><link rel="stylesheet" href="mobile.css?v=5B401967">
+<link rel="stylesheet" href="style.css?v=fleet36"><link rel="stylesheet" href="explore.css"><link rel="stylesheet" href="mobile.css?v=5B401967">
 <body>
 <header><button id="menu" title="军舰列表">☰</button><b>⚓︎</b><h1>舰历海图</h1><em>WWII NAVAL ATLAS</em><section id="modes"><button>军舰生涯</button><button>战役地图</button><button>多舰对比</button></section><div></div><button id="layers">▱　地图图层</button><button id="help">ⓘ　关于</button></header>
-<aside><section><strong>军舰名录</strong><small>18 艘</small></section>
+<aside><section><strong>军舰名录</strong><small>36 艘</small></section>
 <label><svg width="19" height="19" stroke="currentColor" stroke-width="1.6" fill="none"><circle cx="8" cy="8" r="6"/><path d="M13 13l5 5"/></svg><input type="search" placeholder="搜索舰名或舷号" id="query"></label>
 <div id="list"></div></aside>
 <main><canvas></canvas><div id="pins"></div>
@@ -16,5 +16,5 @@
 </main>
 <div id="panel" hidden><strong>地图图层</strong><p><input type="checkbox" checked> 示意航线</p><p><input type="checkbox" checked> 事件名称</p><p><input type="checkbox" checked> 经纬网格</p><p><input type="checkbox" checked> 岛屿与地名</p><p><input type="checkbox" checked> 港口（金色圆环）</p></div>
 <dialog><button onclick="this.parentNode.close()">×</button><h2>舰历海图</h2>选择军舰查看档案，点击海图标记或时间轴切换事件。拖动平移，滚轮或双指缩放。多舰对比时点击舰名增减军舰，数字表示共同参战舰数。测距时依次点选两点，Esc 退出。比例尺按视图中心纬度估算。<p>本版收录二战期间美国与日本的航空母舰。日期取事件代表日，地点为海域或目标位置，虚线仅连接生涯节点。档案照片及其出处见各舰相册，名录舰影按舰种统一绘制，仅作示意。</p>历史参考 · <a href="https://www.history.navy.mil/content/history/nhhc/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1942/midway.html" target="_blank">美国海军历史与遗产司令部</a> · <a href="https://en.wikipedia.org/wiki/USS_Enterprise_(CV-6)" target="_blank">企业号</a><p>地名与港口采用现代地理数据。按中国行政区划和地名口径，台湾省包括台湾岛、澎湖列岛、钓鱼岛及其附属岛屿等。中国的南海诸岛包括东沙、西沙、中沙、南沙群岛。图中点位仅示意地理位置，未绘制国界或海域界线。<br>海岸线与地名 · Natural Earth / world-atlas<br>地图绘制 · D3 / TopoJSON</p></dialog>
-<script src="d3.min.js"></script><script src="topo.min.js"></script><script src="land.js"></script><script src="data.js?v=directory1"></script><script src="art.js?v=directory1"></script><script src="gazetteer.js"></script><script src="labels.js?v=A7AF7626"></script><script src="explore.js?v=directory1"></script><script src="tools.js"></script><script src="mobile.js?v=directory1"></script><script src="app.js?v=directory1"></script><script defer src="coast-detail.js" onload="loadFineCoast(fineCoast)"></script></body></html>
+<script src="d3.min.js"></script><script src="topo.min.js"></script><script src="land.js"></script><script src="data.js?v=fleet36"></script><script src="art.js?v=fleet36"></script><script src="gazetteer.js"></script><script src="labels.js?v=A7AF7626"></script><script src="explore.js?v=fleet36"></script><script src="tools.js"></script><script src="mobile.js?v=fleet36"></script><script src="app.js?v=fleet36"></script><script defer src="coast-detail.js" onload="loadFineCoast(fineCoast)"></script></body></html>
 

@@ -124,5 +124,131 @@
     "page": "archive-katsuragi.html",
     "name": "葛城号",
     "hull": ""
+  },
+  {
+    "id": "ryujo",
+    "country": "Japan",
+    "page": "archive-ryujo.html",
+    "name": "龙骧号",
+    "hull": ""
+  },
+  {
+    "id": "shoho",
+    "country": "Japan",
+    "page": "archive-shoho.html",
+    "name": "祥凤号",
+    "hull": ""
+  },
+  {
+    "id": "zuiho",
+    "country": "Japan",
+    "page": "archive-zuiho.html",
+    "name": "瑞凤号",
+    "hull": ""
+  },
+  {
+    "id": "junyo",
+    "country": "Japan",
+    "page": "archive-junyo.html",
+    "name": "隼鹰号",
+    "hull": ""
+  },
+  {
+    "id": "hiyo",
+    "country": "Japan",
+    "page": "archive-hiyo.html",
+    "name": "飞鹰号",
+    "hull": ""
+  },
+  {
+    "id": "chitose",
+    "country": "Japan",
+    "page": "archive-chitose.html",
+    "name": "千岁号",
+    "hull": ""
+  },
+  {
+    "id": "chiyoda",
+    "country": "Japan",
+    "page": "archive-chiyoda.html",
+    "name": "千代田号",
+    "hull": ""
+  },
+  {
+    "id": "ryuho",
+    "country": "Japan",
+    "page": "archive-ryuho.html",
+    "name": "龙凤号",
+    "hull": ""
+  },
+  {
+    "id": "hosho",
+    "country": "Japan",
+    "page": "archive-hosho.html",
+    "name": "凤翔号",
+    "hull": ""
+  },
+  {
+    "id": "independence-cvl22",
+    "country": "USA",
+    "page": "archive-independence-cvl22.html",
+    "name": "独立号",
+    "hull": "CVL-22"
+  },
+  {
+    "id": "princeton-cvl23",
+    "country": "USA",
+    "page": "archive-princeton-cvl23.html",
+    "name": "普林斯顿号",
+    "hull": "CVL-23"
+  },
+  {
+    "id": "belleau-wood-cvl24",
+    "country": "USA",
+    "page": "archive-belleau-wood-cvl24.html",
+    "name": "贝劳伍德号",
+    "hull": "CVL-24"
+  },
+  {
+    "id": "cowpens-cvl25",
+    "country": "USA",
+    "page": "archive-cowpens-cvl25.html",
+    "name": "考彭斯号",
+    "hull": "CVL-25"
+  },
+  {
+    "id": "monterey-cvl26",
+    "country": "USA",
+    "page": "archive-monterey-cvl26.html",
+    "name": "蒙特雷号",
+    "hull": "CVL-26"
+  },
+  {
+    "id": "langley-cvl27",
+    "country": "USA",
+    "page": "archive-langley-cvl27.html",
+    "name": "兰利号",
+    "hull": "CVL-27"
+  },
+  {
+    "id": "cabot-cvl28",
+    "country": "USA",
+    "page": "archive-cabot-cvl28.html",
+    "name": "卡伯特号",
+    "hull": "CVL-28"
+  },
+  {
+    "id": "bataan-cvl29",
+    "country": "USA",
+    "page": "archive-bataan-cvl29.html",
+    "name": "巴丹号",
+    "hull": "CVL-29"
+  },
+  {
+    "id": "san-jacinto-cvl30",
+    "country": "USA",
+    "page": "archive-san-jacinto-cvl30.html",
+    "name": "圣哈辛托号",
+    "hull": "CVL-30"
   }
 ]

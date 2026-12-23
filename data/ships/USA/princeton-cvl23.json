@@ -1,0 +1,232 @@
+{
+  "id": "princeton-cvl23",
+  "order": 28,
+  "name": "普林斯顿号",
+  "english": "USS Princeton",
+  "hull": "CVL-23",
+  "classId": "independence",
+  "years": "1943 – 1944",
+  "summary": "普林斯顿号两次突袭拉包尔，在莱特湾海战中因机库失火和连续爆炸而沉没。",
+  "events": [
+    {
+      "location": "卡姆登",
+      "date": "1941.06.02",
+      "story": "塔拉哈西号（CL-61）轻巡洋舰计划。舰体仍在船台时改变用途，原拟安装炮塔的上部空间改为航空作业区。"
+    },
+    {
+      "battle": "拉袭",
+      "story": "与萨拉托加号从布干维尔岛方向接近，攻击辛普森港。战斗机和轰炸机配合，阻止刚到港的日军重巡洋舰立即南下反击。"
+    },
+    {
+      "battle": "拉二",
+      "story": "与萨拉托加号再次派机袭击港区。两舰所在编队与从另一方向出击的独立号等舰配合，使日军必须分散防空力量。"
+    },
+    {
+      "battle": "夸登",
+      "story": "压制沃杰和塔罗阿等日军机场，减少日军支援夸贾林守军的机会。"
+    },
+    {
+      "battle": "埃登",
+      "story": "留在马绍尔群岛，派机轰炸滩头并在登陆后继续掩护地面部队。此时其他美军航母正在袭击特鲁克。"
+    },
+    {
+      "battle": "帕劳",
+      "story": "随舰队突袭帕劳和附近岛屿，攻击机场及运输船，随后回马朱罗补给。"
+    },
+    {
+      "battle": "荷兰",
+      "story": "为霍兰迪亚登陆提供空中掩护，任务结束后转向特鲁克。"
+    },
+    {
+      "battle": "特二",
+      "story": "袭击特鲁克机场与残存设施，接着转攻波纳佩岛。此前二月的特鲁克空袭期间本舰在另一处战场。"
+    },
+    {
+      "battle": "马",
+      "story": "舰载战斗机在舰队外层拦截日机。按美军舰史战报，机群申报击落三十架，舰上高射炮也参加近程防御。"
+    },
+    {
+      "battle": "莱",
+      "story": "24 日上午，一架日军彗星轰炸机投下炸弹，击穿两部升降机之间的甲板。火灾在机库扩散，下午舰艉爆炸，靠近救援的伯明翰号也遭重创。",
+      "damaged": true
+    },
+    {
+      "location": "普沉",
+      "date": "1944.10.24",
+      "story": "抢救无望后，美军决定放弃舰体。驱逐舰欧文号和轻巡洋舰雷诺号先后发射鱼雷，普林斯顿号在傍晚沉没。"
+    }
+  ],
+  "profile": {
+    "stats": [
+      [
+        "服役年份",
+        "1943 – 1944"
+      ],
+      [
+        "二战战斗之星",
+        "9 枚"
+      ]
+    ],
+    "facts": [
+      [
+        "所属",
+        "美国海军"
+      ],
+      [
+        "舰级",
+        "独立级航空母舰"
+      ],
+      [
+        "建造厂",
+        "纽约造船公司 · 新泽西州卡姆登"
+      ],
+      [
+        "铺设龙骨",
+        "1941.06.02"
+      ],
+      [
+        "下水",
+        "1942.10.18"
+      ],
+      [
+        "首次服役",
+        "1943.02.25"
+      ],
+      [
+        "建造背景",
+        "塔拉哈西号（CL-61）轻巡洋舰计划"
+      ],
+      [
+        "最终结局",
+        "1944.10.24 · 吕宋岛东侧沉没"
+      ]
+    ],
+    "heading": "一枚穿透飞行甲板的炸弹",
+    "paragraphs": [
+      "普林斯顿号两次突袭拉包尔，在莱特湾海战中因机库失火和连续爆炸而沉没。开战当天它在吕宋岛以东负责压制日军机场，阻止岸基飞机接近舰队。",
+      "一架俯冲轰炸机突破云层时，甲板下的飞机已经加油挂弹。最初的弹孔并不大，火焰却沿燃油迅速蔓延。伯明翰号巡洋舰靠上来协助灭火，恰好在舰艉剧烈爆炸时暴露在冲击和碎片中。"
+    ],
+    "specs": {
+      "原编号": "CL-61 → CV-23 → CVL-23",
+      "早期机群": "第 23 舰载航空大队"
+    },
+    "note": "取独立级战时代表配置。载机数随任务变化，编制含航空人员。 33 架为美国海军识别手册列出的典型编组，实际出动架次另计。",
+    "refits": [
+      [
+        "战斗机航母",
+        "早期曾集中搭载战斗机，为登陆船团和快速航母编队提供防空，后加入复仇者式鱼雷机。"
+      ],
+      [
+        "机库火灾",
+        "机库与飞行甲板之间有升降机开口。燃油、炸弹和待命飞机集中存放，灭火队还要防范弹药受热殉爆。"
+      ]
+    ],
+    "extra": [
+      [
+        "1942.10.18",
+        "下水",
+        "在卡姆登下水，以 CV-23 的编号继续舾装。"
+      ],
+      [
+        "1943.02.25",
+        "加入美国海军",
+        "普林斯顿号加入美国海军，使用舷号 CV-23。随后开展新舰试航和舰载机起降训练。"
+      ],
+      [
+        "1943.07.15",
+        "舷号变更",
+        "从 CV-23 转列 CVL-23。"
+      ],
+      [
+        "1943.08",
+        "驶入太平洋",
+        "经巴拿马运河西行，抵达珍珠港。"
+      ],
+      [
+        "1943.09",
+        "贝克岛",
+        "以战斗机为主的航空队掩护美军建立前进机场。"
+      ],
+      [
+        "1943.12",
+        "回厂检修",
+        "结束南太平洋部署，在普吉特湾整修。"
+      ],
+      [
+        "1944.06",
+        "马里亚纳群岛",
+        "压制塞班、天宁等岛的机场，并出动飞机支援登陆。"
+      ],
+      [
+        "1944.09",
+        "帕劳登陆阶段",
+        "配合佩莱利乌方向的地面作战，随后北上袭击菲律宾机场。"
+      ],
+      [
+        "1944.10.20",
+        "掩护莱特登陆",
+        "在吕宋岛方向阻击可能来袭的日军岸基机群。"
+      ]
+    ],
+    "historyTitle": "从开工到吕宋岛东侧沉没",
+    "battleTitle": "战役与行动记录",
+    "photos": [
+      {
+        "file": "photos/princeton-cvl23-1.jpg",
+        "date": "1944.01.03",
+        "title": "普吉特湾航行中的普林斯顿号",
+        "source": "美国海军 · Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AUSS_Princeton_(CVL-23)_underway_in_Puget_Sound_on_3_January_1944_(NH_95651).jpg"
+      },
+      {
+        "file": "photos/princeton-cvl23-2.jpg",
+        "date": "1944.10.24",
+        "title": "机库爆炸后升起浓烟",
+        "source": "美国海军 · Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AUSS_Princeton_(CVL-23)_1944_10_24.jpg"
+      },
+      {
+        "file": "photos/princeton-cvl23-3.jpg",
+        "date": "1944.10.24",
+        "title": "舰艉发生剧烈爆炸",
+        "source": "美国海军 · Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AUSS_Princeton_(CVL-23)_2nd_explosion.jpg"
+      },
+      {
+        "file": "photos/princeton-cvl23-4.jpg",
+        "date": "1944.10.24",
+        "title": "吕宋岛外海的火灾与救援",
+        "source": "美国海军 · Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AUSS_Princeton_(CVL-23)_burning_on_24_October_1944_(80-G-287970).jpg"
+      },
+      {
+        "file": "photos/princeton-cvl23-5.jpg",
+        "date": "1944.10.24",
+        "title": "近距离观察受损的舰体",
+        "source": "美国海军 · Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AUSS_Princeton_(CVL-23)_damaged_1.jpg"
+      }
+    ],
+    "plans": [
+      0,
+      1
+    ],
+    "cover": 0,
+    "coverLabel": "1944.01.03 · 普林斯顿号",
+    "sources": [
+      [
+        "美国海军舰史辞典 · CVL-23",
+        "https://www.history.navy.mil/content/history/nhhc/research/histories/ship-histories/danfs/p/princeton-iv.html"
+      ],
+      [
+        "舰型与服役资料 · 英文条目",
+        "https://en.wikipedia.org/wiki/USS_Princeton_(CVL-23)"
+      ],
+      [
+        "美国海军舰艇识别手册 · 独立级",
+        "https://www.ibiblio.org/hyperwar/NHC/NewPDFs/USN/ONI%20Recognition%20Manuals%20and%20other%20material/ONI%20222-US.United%20States.Naval.Vessels.pdf#page=54"
+      ]
+    ],
+    "honors": "美国海军舰史辞典记载，普林斯顿号在第二次世界大战中获得 9 枚战斗之星。"
+  }
+}

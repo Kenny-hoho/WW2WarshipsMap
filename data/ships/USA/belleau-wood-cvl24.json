@@ -1,0 +1,243 @@
+{
+  "id": "belleau-wood-cvl24",
+  "order": 29,
+  "name": "贝劳伍德号",
+  "english": "USS Belleau Wood",
+  "hull": "CVL-24",
+  "classId": "independence",
+  "years": "1943 – 1960",
+  "summary": "贝劳伍德号的鱼雷机在菲律宾海海战中击中飞鹰号，四个月后本舰又在吕宋岛附近被撞起火。",
+  "events": [
+    {
+      "location": "卡姆登",
+      "date": "1941.08.11",
+      "story": "纽黑文号（CL-76）轻巡洋舰计划。改建后以第一次世界大战中美国海军陆战队作战的贝劳森林命名。"
+    },
+    {
+      "battle": "维",
+      "story": "离开珍珠港，与快速航母群连续两天攻击威克岛。舰载机轰炸机场并为其他攻击机提供护航。"
+    },
+    {
+      "battle": "塔登",
+      "story": "在吉尔伯特群岛登陆期间轮换派出巡逻机，掩护运输船与滩头部队，同时打击可能派出增援的邻岛。"
+    },
+    {
+      "battle": "夸登",
+      "story": "攻击环礁上的日军设施，随登陆进展把任务转为直接支援地面部队。机群也要防止附近机场的飞机接近运输船。"
+    },
+    {
+      "battle": "特鲁",
+      "story": "参加冰雹行动，为大规模空袭出动战斗机和鱼雷机。返航编队还需抵御日机对快速航母群的反击。"
+    },
+    {
+      "battle": "特二",
+      "story": "再次抵达特鲁克方向。这次大型航母的飞机向基地投弹，贝劳伍德号的主要任务是守护编队上空。"
+    },
+    {
+      "battle": "马",
+      "story": "首日派战斗机扫荡关岛。次日傍晚出动四架鱼雷机和六架战斗机，攻击飞鹰号并取得鱼雷命中，机群在天黑后返航。"
+    },
+    {
+      "battle": "莱",
+      "story": "24 日随快速航母部队对付向莱特湾推进的日军，随后北上。在恩加尼奥角附近派机攻击小泽的北方部队。"
+    },
+    {
+      "battle": "吕十",
+      "story": "一架受伤的日机撞上后甲板，点燃停放的飞机并引爆弹药。附近的富兰克林号也在燃烧，舰员一边推走飞机一边灭火。",
+      "damaged": true
+    },
+    {
+      "battle": "硫黄",
+      "story": "返美修复后重回前线。出动飞机压制小笠原群岛据点，在硫磺岛登陆和滩头扩张期间提供空中掩护。"
+    },
+    {
+      "location": "阿港",
+      "date": "1947.01.13",
+      "story": "在阿拉米达海军航空站退役封存。六年后依据援助安排交给法国，继续承担航空母舰任务。"
+    }
+  ],
+  "profile": {
+    "stats": [
+      [
+        "服役年份",
+        "1943 – 1960"
+      ],
+      [
+        "二战战斗之星",
+        "12 枚"
+      ]
+    ],
+    "facts": [
+      [
+        "所属",
+        "美国海军"
+      ],
+      [
+        "舰级",
+        "独立级航空母舰"
+      ],
+      [
+        "建造厂",
+        "纽约造船公司 · 新泽西州卡姆登"
+      ],
+      [
+        "铺设龙骨",
+        "1941.08.11"
+      ],
+      [
+        "下水",
+        "1942.12.06"
+      ],
+      [
+        "首次服役",
+        "1943.03.31"
+      ],
+      [
+        "建造背景",
+        "纽黑文号（CL-76）轻巡洋舰计划"
+      ],
+      [
+        "最终结局",
+        "1960 · 结束法国海军服役并售拆"
+      ]
+    ],
+    "heading": "日落前找到飞鹰号",
+    "paragraphs": [
+      "贝劳伍德号的鱼雷机在菲律宾海海战中击中飞鹰号，四个月后本舰又在吕宋岛附近被撞起火。六月二十日，舰队收到敌舰方位时，天色已晚。四架复仇者和六架地狱猫从贝劳伍德号出发，返程注定要在黑暗中完成。",
+      "攻击队回来时，很多飞机的燃油只够降落一次。飞行员就近寻找亮灯的甲板，次日各舰还得交换误降到其他航母上的飞机。"
+    ],
+    "specs": {
+      "法国舰名": "Bois Belleau · R97",
+      "原计划舷号": "CL-76",
+      "近程防空": "24 门 40 毫米炮、22 门 20 毫米炮（早期）"
+    },
+    "note": "取独立级战时代表配置。载机数随任务变化，编制含航空人员。 33 架为美国海军识别手册列出的典型编组，实际出动架次另计。",
+    "refits": [
+      [
+        "攻防分工",
+        "舰载战斗机既要保护母舰，也要为鱼雷机开路。菲律宾海海战中，两天的任务从本队防空转为远程攻击。"
+      ],
+      [
+        "战后转用",
+        "法国海军接收后，甲板标志、通信设备和机群发生变化，照片与主参数保留美军时期面貌。"
+      ]
+    ],
+    "extra": [
+      [
+        "1942.12.06",
+        "下水",
+        "在卡姆登下水，以 CV-24 的编号继续舾装。"
+      ],
+      [
+        "1943.03.31",
+        "加入美国海军",
+        "贝劳伍德号加入美国海军，使用舷号 CV-24。随后开展新舰试航和舰载机起降训练。"
+      ],
+      [
+        "1943.07.15",
+        "改列轻型航母",
+        "由 CV-24 改为 CVL-24，保留舰名。"
+      ],
+      [
+        "1943.09",
+        "贝克岛方向",
+        "为建立前进航空基地的部队提供掩护，随后返回夏威夷。"
+      ],
+      [
+        "1944.02.23",
+        "马里亚纳群岛",
+        "日军轰炸机近距离掠过舰旁，相册中的照片记录了防空拦截瞬间。"
+      ],
+      [
+        "1944.11",
+        "返美修理",
+        "暂时修复后驶往美国西海岸，更换烧毁的飞行甲板部分。"
+      ],
+      [
+        "1945.02",
+        "重新入列",
+        "恢复作战，参加对日本关东地区的空袭。"
+      ],
+      [
+        "1945.08",
+        "停战前夕",
+        "仍在日本附近放飞战斗机，战后参加魔毯行动。"
+      ],
+      [
+        "1953",
+        "改名布瓦贝洛",
+        "以法文舰名 Bois Belleau 和编号 R97 加入法国海军。"
+      ],
+      [
+        "1954",
+        "远东部署",
+        "为法军在印度支那的行动提供支援。"
+      ],
+      [
+        "1960",
+        "归还美国",
+        "法国结束使用，舰体归还后出售拆解。"
+      ]
+    ],
+    "historyTitle": "从开工到结束法国海军服役并售拆",
+    "battleTitle": "战役与行动记录",
+    "photos": [
+      {
+        "file": "photos/belleau-wood-cvl24-1.jpg",
+        "date": "1943.04.18",
+        "title": "费城海军船厂外的贝劳伍德号",
+        "source": "美国海军 · Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AUSS_Belleau_Wood_(CV-24)_off_the_Philadelphia_Naval_Shipyard%2C_Pennsylvania_(USA)%2C_18_April_1943_(NH_64673).jpg"
+      },
+      {
+        "file": "photos/belleau-wood-cvl24-2.jpg",
+        "date": "1944.07",
+        "title": "珍珠港，从舰艏观察甲板",
+        "source": "美国海军 · Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AUSS_Belleau_Wood_(CVL-24)_at_Pearl_Harbor%2C_in_July_1944.jpg"
+      },
+      {
+        "file": "photos/belleau-wood-cvl24-3.jpg",
+        "date": "1944.02.23",
+        "title": "日机穿过贝劳伍德号附近的防空火网",
+        "source": "美国海军 · Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AUSS_Belleau_Wood_(CVL-24)_under_attack_on_23_February_1944_(80-G-218423).jpg"
+      },
+      {
+        "file": "photos/belleau-wood-cvl24-4.jpg",
+        "date": "1944.10.30",
+        "title": "富兰克林号与贝劳伍德号同时起火",
+        "source": "美国海军 · Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AUSS_Franklin_(CV-13)_and_USS_Belleau_Wood_(CVL-24)_afire_1944.jpg"
+      },
+      {
+        "file": "photos/belleau-wood-cvl24-5.jpg",
+        "date": "1944.10.30",
+        "title": "舰员奋力扑救甲板火灾",
+        "source": "美国海军 · Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3ACrewmen_fighting_fires_aboard_USS_Belleau_Wood_(CVL-24)%2C_on_30_October_1944.jpg"
+      }
+    ],
+    "plans": [
+      0,
+      1
+    ],
+    "cover": 0,
+    "coverLabel": "1943.04.18 · 贝劳伍德号",
+    "sources": [
+      [
+        "美国海军舰史辞典 · CVL-24",
+        "https://www.history.navy.mil/research/histories/ship-histories/danfs/b/belleau-wood-cv-24-i.html"
+      ],
+      [
+        "舰型与服役资料 · 英文条目",
+        "https://en.wikipedia.org/wiki/USS_Belleau_Wood_(CVL-24)"
+      ],
+      [
+        "美国海军舰艇识别手册 · 独立级",
+        "https://www.ibiblio.org/hyperwar/NHC/NewPDFs/USN/ONI%20Recognition%20Manuals%20and%20other%20material/ONI%20222-US.United%20States.Naval.Vessels.pdf#page=54"
+      ]
+    ],
+    "honors": "美国海军舰史辞典记载，贝劳伍德号在第二次世界大战中获得 12 枚战斗之星。另获总统部队嘉奖。"
+  }
+}

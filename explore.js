@@ -92,6 +92,13 @@ function segment(a,b,bend=0){
 function legs(a,b){
  const canal=[[-74,34],[-70,23],[-74,19],[-76,15],[-79.9,9.4],[-79.55,8.9],[-79.6,6],[-85,5],[-105,9]]
  const gibraltar=[[-6,36],[-3,36],[1,37.5],[9,38.3]]
+ if(a==='卡姆登'&&b!=='普吉特')return [places[a],...canal,[-124,17],[-157,21],places[b]]
+ if(b==='费城')return [places[a],[149,23],[-157,21],[-124,17],...canal.reverse(),places[b]]
+ if(a==='费城'&&b==='兴南')return [places[a],...canal,[-124,17],[-157,21],[142,25],[129,33],[130,36],places[b]]
+ if(a==='费城'&&b==='湾训')return [places[a],[-76,35],[-79.8,26],[-81,24],[-84,24],places[b]]
+ if(a==='达沃'&&b==='孟')return [places[a],[125,4],[119,6],[116,8],[109,5],[104,1.3],[100,5],[94,7],places[b]]
+ if(a==='孟'&&b==='荷港')return [places[a],[94,7],[100,5],[104,1.3],[111,9],[120,20],[135,30],[147,37],[165,47],places[b]]
+ if(a==='荷港'&&b==='特泊')return [places[a],[170,48],[155,35],[148,22],places[b]]
  if(a==='昆西'&&b==='日历')return [places[a],[-12,38],...gibraltar,places[b]]
  if(a==='日历'&&b==='包厘')return [places[a],...gibraltar.slice().reverse(),[-11,40],[-11,52],[-6,55],[-12,52],[-12,39],...gibraltar,places[b]]
  if(a==='包厘'&&b==='圣迭戈')return [places[a],...gibraltar.reverse(),[-14,35],...canal.slice(1),[-115,20],places[b]]

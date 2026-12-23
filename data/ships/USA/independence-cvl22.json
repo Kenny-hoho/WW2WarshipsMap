@@ -1,0 +1,234 @@
+{
+  "id": "independence-cvl22",
+  "order": 27,
+  "name": "独立号",
+  "english": "USS Independence",
+  "hull": "CVL-22",
+  "classId": "independence",
+  "years": "1943 – 1946",
+  "summary": "独立号在塔拉瓦附近中雷，修复后成为美军快速航母编队的夜间航空平台。",
+  "events": [
+    {
+      "location": "卡姆登",
+      "date": "1941.05.01",
+      "story": "阿姆斯特丹号（CL-59）轻巡洋舰计划。在巡洋舰船体上增设机库和飞行甲板，成为第一艘交付的独立级航母。"
+    },
+    {
+      "battle": "马库",
+      "story": "与埃塞克斯号和新约克城号（CV-10）参加南鸟岛空袭。舰载机轰炸机场和地面设施，检验快速航母编队在远海连续放飞的能力。"
+    },
+    {
+      "battle": "维",
+      "story": "在两天的威克岛攻击中与其他新航母轮换出击，掩护轰炸机进入目标区，并维持舰队上空巡逻。"
+    },
+    {
+      "battle": "拉二",
+      "story": "出动飞机攻击拉包尔。日军机群追到航母编队附近，独立号的高射炮组第一次在实战中迎击大批来机。"
+    },
+    {
+      "battle": "塔登",
+      "story": "支援塔拉瓦登陆时遭低空鱼雷机攻击。一枚鱼雷命中右舷后段，造成进水和人员伤亡。独立号被迫退出行动，经临时修理返美。",
+      "damaged": true
+    },
+    {
+      "battle": "莱",
+      "story": "24 日白天，独立号的夜间机群未参加对栗田舰队的攻击。入夜后搜索机发现小泽的北方舰队，持续跟踪至 25 日黎明，为美军航母的清晨攻击提供方位。"
+    },
+    {
+      "battle": "南海",
+      "story": "在航母编队进入南海期间承担夜间空中巡逻和侦察，使白天密集出击的其他航空队能轮流休息。"
+    },
+    {
+      "battle": "冲",
+      "story": "重返西太平洋后参加冲绳作战，轮流压制九州机场和拦截来袭飞机，直到六月撤离整补。"
+    },
+    {
+      "location": "比基尼",
+      "date": "1946.07.01",
+      "story": "作为十字路口行动的靶舰经历空中核爆，舰岛、烟囱与甲板严重损毁。25 日水下试验后仍保持漂浮。"
+    },
+    {
+      "location": "夸退",
+      "date": "1946.08.28",
+      "story": "经拖带抵达夸贾林后退役。此后曾拖回旧金山湾用于放射性污染与去污研究。"
+    },
+    {
+      "location": "独沉",
+      "date": "1951.01.29",
+      "story": "在法拉隆群岛附近的深水海域凿沉。数十年后，水下调查仍可辨认飞行甲板和升降机开口。"
+    }
+  ],
+  "profile": {
+    "stats": [
+      [
+        "服役年份",
+        "1943 – 1946"
+      ],
+      [
+        "二战战斗之星",
+        "8 枚"
+      ]
+    ],
+    "facts": [
+      [
+        "所属",
+        "美国海军"
+      ],
+      [
+        "舰级",
+        "独立级航空母舰"
+      ],
+      [
+        "建造厂",
+        "纽约造船公司 · 新泽西州卡姆登"
+      ],
+      [
+        "铺设龙骨",
+        "1941.05.01"
+      ],
+      [
+        "下水",
+        "1942.08.22"
+      ],
+      [
+        "首次服役",
+        "1943.01.14"
+      ],
+      [
+        "建造背景",
+        "阿姆斯特丹号（CL-59）轻巡洋舰计划"
+      ],
+      [
+        "最终结局",
+        "1951.01.29 · 加利福尼亚近海凿沉"
+      ]
+    ],
+    "heading": "日落后仍在工作的飞行甲板",
+    "paragraphs": [
+      "独立号在塔拉瓦附近中雷，修复后成为美军快速航母编队的夜间航空平台。白天让出一部分空域给其他航母，天黑后再派出装有雷达的战斗机和侦察机。",
+      "莱特湾海战期间，白天侦察发现的日军舰队可能在夜里改变航向。独立号派机继续跟踪，把海面上的动向传回舰队。战后它又经历两次核试验，最后沉在美国西海岸外。"
+    ],
+    "specs": {
+      "原编号": "CL-59 → CV-22 → CVL-22",
+      "夜间机群": "第 41 夜间航空大队"
+    },
+    "note": "取独立级战时代表配置。载机数随任务变化，编制含航空人员。 33 架为美国海军识别手册列出的典型编组，实际出动架次另计。",
+    "refits": [
+      [
+        "首舰的试验",
+        "巡洋舰的窄船体限制了甲板宽度。修复鱼雷损伤时增加弹射器，改善满载飞机的起飞条件。"
+      ],
+      [
+        "夜间作战",
+        "雷达战斗机由舰内作战情报中心引导，鱼雷机承担夜间搜索。舰员要在黑暗中安排甲板灯光、回收和再出动。"
+      ]
+    ],
+    "extra": [
+      [
+        "1942.08.22",
+        "下水",
+        "在卡姆登下水，以 CV-22 的编号继续舾装。"
+      ],
+      [
+        "1943.01.14",
+        "加入美国海军",
+        "独立号加入美国海军，使用舷号 CV-22。随后开展新舰试航和舰载机起降训练。"
+      ],
+      [
+        "1943.07.15",
+        "改列轻型航母",
+        "由 CV-22 改为 CVL-22。"
+      ],
+      [
+        "1943.12",
+        "返美大修",
+        "经富纳富提和珍珠港返回西海岸，修复右舷破口。"
+      ],
+      [
+        "1944.07",
+        "夏威夷训练",
+        "进行夜间起降、雷达引导和编队训练，准备恢复作战。"
+      ],
+      [
+        "1944.09",
+        "菲律宾方向",
+        "在帕劳和菲律宾一带试用夜间机群，逐步形成值班制度。"
+      ],
+      [
+        "1945.01",
+        "返回本土",
+        "南海行动后返美修理，夜间航空任务转由企业号等舰接续。"
+      ],
+      [
+        "1945.08",
+        "战争结束",
+        "在日本近海结束作战，随后承担接运人员的魔毯任务。"
+      ],
+      [
+        "2015",
+        "海底勘察",
+        "调查人员利用声呐辨认沉船，重建舰体的水下轮廓。"
+      ]
+    ],
+    "historyTitle": "从开工到加利福尼亚近海凿沉",
+    "battleTitle": "战役与行动记录",
+    "photos": [
+      {
+        "file": "photos/independence-cvl22-1.jpg",
+        "date": "1943.07",
+        "title": "马雷岛附近的独立号",
+        "source": "美国海军 · Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AUSS_Independence_(CVL-22)_off_Mare_Island_in_July_1943.jpg"
+      },
+      {
+        "file": "photos/independence-cvl22-2.jpg",
+        "date": "1943",
+        "title": "服役初期从空中观察飞行甲板",
+        "source": "美国海军 · Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AUSS_Independence_(CV-22)_underway_in_early_1943.jpg"
+      },
+      {
+        "file": "photos/independence-cvl22-3.jpg",
+        "date": "1943",
+        "title": "无畏式俯冲轰炸机离舰",
+        "source": "美国海军 · Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AUSS_Independence_CVL-22_SBD_launch_1943.jpg"
+      },
+      {
+        "file": "photos/independence-cvl22-4.jpg",
+        "date": "1943–1945",
+        "title": "作战情报中心的雷达显示设备",
+        "source": "美国海军 · Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AUSS_Independence_(CVL-22)_CIC1.jpg"
+      },
+      {
+        "file": "photos/independence-cvl22-5.jpg",
+        "date": "1945",
+        "title": "舰岛和桅杆上的雷达天线",
+        "source": "美国海军 · Wikimedia Commons",
+        "url": "https://commons.wikimedia.org/wiki/File%3AIsland_of_USS_Independence_(CVL-22)%2C_circa_in_1945.jpg"
+      }
+    ],
+    "plans": [
+      0,
+      1
+    ],
+    "cover": 0,
+    "coverLabel": "1943.07 · 独立号",
+    "sources": [
+      [
+        "美国海军舰史辞典 · CVL-22",
+        "https://www.history.navy.mil/research/histories/ship-histories/danfs/i/independence-iv.html"
+      ],
+      [
+        "舰型与服役资料 · 英文条目",
+        "https://en.wikipedia.org/wiki/USS_Independence_(CVL-22)"
+      ],
+      [
+        "美国海军舰艇识别手册 · 独立级",
+        "https://www.ibiblio.org/hyperwar/NHC/NewPDFs/USN/ONI%20Recognition%20Manuals%20and%20other%20material/ONI%20222-US.United%20States.Naval.Vessels.pdf#page=54"
+      ]
+    ],
+    "honors": "美国海军舰史辞典记载，独立号在第二次世界大战中获得 8 枚战斗之星。"
+  }
+}
