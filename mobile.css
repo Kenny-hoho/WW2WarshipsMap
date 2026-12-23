@@ -6,8 +6,7 @@
  header #modes{position:static;flex:1;height:100%;gap:0}
  header #modes button{font-size:clamp(12px,3.5vw,15px);padding:0;white-space:nowrap}
  #menu,#layers{width:44px;height:44px;padding:0;font-size:20px;border:none}
- #layers{font-size:0}
- #layers:after{content:"图层";font:14px "Microsoft YaHei";color:var(--gold)}
+ #layers{font:14px "Microsoft YaHei";color:var(--gold)}
  aside{z-index:11;display:block;touch-action:pan-y pinch-zoom;width:min(86vw,340px);padding:12px 15px;visibility:hidden;transform:translate3d(-100%,0,0);transition:transform .26s cubic-bezier(.22,.75,.25,1),visibility 0s .26s}
  aside.open{visibility:visible;transform:translate3d(0,0,0);transition-delay:0s}
  aside.sliding{visibility:visible;transition:none}
@@ -29,8 +28,22 @@
  .pin:after{content:'';position:absolute;inset:-7px;border-radius:50%}
  .pin.muted{opacity:.25}
  .pin:not(.sel) span{font-size:12px}
- #controls{top:10px;right:8px}
- #controls button{width:42px;height:44px;font-size:22px}
+ #controls{--track:clamp(104px,calc(var(--map-height) - 80px),172px);top:max(8px,calc(var(--map-height) - var(--track) - 72px));right:10px;z-index:2;background:#102431f5;box-shadow:0 3px 12px #03131e38;transition:top .22s ease-out}
+ #controls button{width:44px;height:44px;font-size:22px;border:0;border-top:1px solid #ffffff24}
+ #controls button[hidden]{display:none}
+ #zoomRail{height:var(--track);width:44px;position:relative;touch-action:none}
+ #zoomRail input{appearance:none;-webkit-appearance:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-90deg);margin:0;padding:0;border:none;width:calc(var(--track) - 12px);height:44px;background:linear-gradient(to right,var(--gold) var(--fill,0%),#59707c var(--fill,0%)) center / calc(100% - 18px) 4px no-repeat;touch-action:none;cursor:pointer}
+ #zoomRail input::-webkit-slider-thumb{-webkit-appearance:none;width:23px;height:23px;border-radius:50%;border:2px solid #ffedc3;background:#e9be79;box-shadow:0 1px 5px #06111d}
+ #zoomRail input::-moz-range-thumb{width:19px;height:19px;border-radius:50%;border:2px solid #ffedc3;background:#e9be79;box-shadow:0 1px 5px #06111d}
+ #zoomRail input:active::-webkit-slider-thumb{background:#ffe0a1;box-shadow:0 0 0 5px #e9be7938}
+ #controls:has(input:active){transition:none}
+ #panel{max-height:calc(100dvh - 62px);overflow:auto;overscroll-behavior:contain;min-width:min(238px,90vw)}
+ #phoneTools{display:flex;gap:8px;padding-bottom:13px;margin-bottom:14px;border-bottom:1px solid #ffffff26}
+ #phoneTools button{display:flex;flex:1;flex-direction:column;gap:4px;align-items:center;justify-content:center;min-height:62px;border:1px solid #ffffff24;border-radius:5px;background:#ffffff08;color:var(--gold);font:21px Arial}
+ #phoneTools button:after{content:attr(title);font:13px "Microsoft YaHei",sans-serif;color:#f4efdf;white-space:nowrap}
+ #phoneTools #ruler[aria-pressed=true]:after{content:"退出测距";color:inherit}
+ #phoneTools #ruler[aria-pressed=true]{color:#102431;background:var(--gold)}
+ @media(prefers-reduced-motion:reduce){#controls{transition:none}}
  #readout{left:58px;top:11px;height:33px;font-size:11px;gap:8px}
  #compass{width:46px}
  #distance{left:6px;right:56px;top:56px}

@@ -133,7 +133,79 @@ function phoneLayout(){
   focusRoute=-1;clearMapInput()
  }
 }
+// The phone rail and pinch gestures share one logarithmic zoom scale.
+let zoomRange
+function setupZoomRail(){
+ const controls=$('#controls')
+ const [plus,minus,locate,fitAll,ruler]=controls.children
+ // Recompute label exclusions when the rail follows the bottom sheet.
+ controls.addEventListener('transitionend',e=>{
+  if(mobile()&&e.propertyName==='top'){updateGuards();scheduleDraw()}
+ })
+ const rail=document.createElement('div')
+ rail.id='zoomRail'
+ rail.innerHTML='<input type="range" aria-label="地图缩放" aria-orientation="vertical" min="0" max="1000" step="1">'
+ zoomRange=rail.firstElementChild
+ zoomRange.onpointerdown=()=>{cancelPan();interruptFlight()}
+ zoomRange.oninput=()=>{
+  freeView()
+  const min=minScale()
+  zoom(min*(480/min)**(zoomRange.valueAsNumber/1000)/scale)
+ }
+ const tools=document.createElement('div')
+ tools.id='phoneTools'
+ const toggle=$('#layers')
+ const original=toggle.innerHTML
+ const layout=()=>{
+  if(mobile()){
+   controls.prepend(rail)
+   plus.hidden=minus.hidden=true
+   tools.append(fitAll,ruler)
+   for(const button of [fitAll,ruler])button.setAttribute('aria-label',button.title)
+   $('#panel').prepend(tools)
+   toggle.textContent='工具'
+   toggle.title='地图工具与图层'
+  }else{
+   rail.remove()
+   tools.remove()
+   plus.hidden=minus.hidden=false
+   controls.append(fitAll,ruler)
+   for(const button of [fitAll,ruler])button.removeAttribute('aria-label')
+   toggle.innerHTML=original
+   toggle.removeAttribute('title')
+  }
+ }
+ locate.setAttribute('aria-label',locate.title)
+ tools.addEventListener('click',e=>{
+  if(!e.target.closest('button'))return
+  $('#panel').hidden=true
+  if(sheetLevel===2){
+   snap(1)
+   if(e.target===fitAll){
+    e.stopPropagation()
+    const refit=()=>{
+     if(sheetFrame)requestAnimationFrame(refit)
+     else if(mobile()&&sheetLevel===1){freeView();fit()}
+    }
+    refit()
+   }
+  }
+ },true)
+ layout()
+ phoneQuery.addEventListener('change',layout)
+}
+function syncZoomRail(){
+ if(!mobile()||!zoomRange)return
+ const min=minScale()
+ const value=Math.round(1000*Math.log(scale/min)/Math.log(480/min))
+ if(zoomRange.dataset.step===String(value))return
+ zoomRange.dataset.step=value
+ zoomRange.value=value
+ zoomRange.style.setProperty('--fill',value/10+'%')
+ zoomRange.setAttribute('aria-valuetext','最小比例的 '+(scale/min).toFixed(1)+' 倍')
+}
 function initMobile(){
+ setupZoomRail()
  foot=$('footer')
  setupDirectorySwipe()
  setupTimeline()

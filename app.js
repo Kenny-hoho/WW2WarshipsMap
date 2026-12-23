@@ -150,6 +150,7 @@ function scheduleDraw(){
 function draw(){
  cancelAnimationFrame(frame);frame=0
  constrain()
+ syncZoomRail()
  let c=ctx,cy=project(lon,0)[1],cx=available/2-lon*scale
  c.drawImage(ocean,0,0,w,h)
  drawCoast(cx,cy)
