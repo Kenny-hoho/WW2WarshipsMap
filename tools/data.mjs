@@ -69,6 +69,7 @@ for(const b of battles.values()){
  const p=ref(locations,b.location)
  assert(!places[b.id],'战役和非战役事件 ID 冲突 '+b.id)
  date(b.date)
+ assert(Number.isInteger(b.importance)&&b.importance>=1&&b.importance<=4,b.id+' 战役等级应为 1 至 4 的整数')
  for(const k of ['background','summary','shortName'])if(k in b)text(b[k],b.id)
  places[b.id]=[p.lon,p.lat,b.name,'战役']
 }

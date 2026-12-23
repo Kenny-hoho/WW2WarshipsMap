@@ -270,6 +270,7 @@ function mapTap(g,x,y){
  }
  if(g.pin!==undefined){
   clearTimeout(lastTap?.action)
+  if(mode===1){battleMap.activate(g.pin);lastTap=null;return}
   if(!sheetLevel)snap(1,false)
   go(g.pin);lastTap=null;return
  }

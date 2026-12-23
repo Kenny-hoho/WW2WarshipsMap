@@ -27,7 +27,7 @@ preview 在内存中处理整批数据，不写入文件。import 只追加，�
 | countries.json | 国家目录 ID、海军中文名 name、英文简称 english |
 | classes.json | 舰级 id、name、english、country、舰种 type、共同参数 specs |
 | locations.json | 地点 id、name、kind、lon、lat。东经、北纬为正，使用十进制度 |
-| battles.json | 战役 id、名称 name、地点 location、代表日期 date、可选时间轴简称 shortName、详细背景 background 与简版摘要 summary |
+| battles.json | 战役 id、名称 name、地点 location、代表日期 date、地图等级 importance（必填整数，1 重大、2 重要、3 区域、4 局部，用于战役地图和军舰生涯）、可选时间轴简称 shortName、详细背景 background 与简版摘要 summary |
 | ships/国家ID/舰船id.json | 每舰一份，国家由 classId 对应的舰级确定 |
 
 舰船 id 使用小写英文开头，后续可用小写字母、数字、短横线。order 为从 0 起连续的展示次序。为兼容旧书签，保持已有编号不变，在末尾追加。name、english、hull、classId、years、summary 分别为舰名、原文名称、舷号、舰级 ID、服役年份展示文本和简介。无舷号用空字符串。文本字段使用纯文本，避免 HTML 特殊字符。没有来源的性能参数请留空，勿把单舰数据直接当作舰级通用参数。

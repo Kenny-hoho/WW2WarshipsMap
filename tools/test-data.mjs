@@ -29,6 +29,10 @@ try{
  batch({ships:[...ships,ships[0]]});run('import','重复 ID')
  batch({ships:[{...ships[0],classId:'unknown'}]});run('import','找不到关联记录')
  batch({locations:[{id:'test',name:'坐标检查',lon:181,lat:20,kind:'驻泊'}]});run('preview','坐标越界')
+ const sample=JSON.parse(fs.readFileSync(file('data/battles.json'),'utf8'))[0]
+ for(const importance of [0,5,1.5,undefined]){
+  batch({battles:[{...sample,id:'invalid-level',importance}]});run('preview','战役等级')
+ }
  batch({ships});run('preview')
  assert.equal(fs.readFileSync(file('data.js'),'utf8'),before)
  assert(files.every(f=>!fs.existsSync(file(f))))

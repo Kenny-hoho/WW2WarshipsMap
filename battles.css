@@ -1,0 +1,28 @@
+body[data-mode="1"] #panel{max-height:calc(100dvh - 72px);overflow:auto;overscroll-behavior:contain}
+#battleOptions{margin:12px 0 0;padding:8px 0 0;border:0;border-top:1px solid #ffffff26}
+#battleOptions legend{padding-right:10px;color:var(--gold);font-weight:bold}
+#battleOptions label{margin:0;min-height:34px;padding:3px 0;border:none;background:none;color:inherit;cursor:pointer}
+#battleOptions small{display:block;margin-top:4px}
+#pins .pin[data-rank]{width:var(--size);height:var(--size);font:calc(var(--size)*.59) Georgia;line-height:1}
+#pins .battlePin{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,visibility 0s .15s}
+#pins .battlePin.shown{opacity:1;visibility:visible;pointer-events:auto;transition-delay:0s}
+#pins .pin:not(.sel)[data-rank="1"]{border-color:#ffe4a1;box-shadow:inset 0 0 0 2px #933c29,inset 0 0 0 3px #ffde99,0 2px 8px #03131e}
+#pins .pin:not(.sel)[data-rank="3"],#pins .pin:not(.sel)[data-rank="4"]{background:#903f32;border-width:1px}
+#pins .battlePin span{transform:translate(-50%,-50%);font-size:15px;font-weight:bold}
+#pins .battlePin[data-rank="2"] span{font-size:14px;font-weight:400}
+#pins .battlePin[data-rank="3"] span{font-size:13px;font-weight:400}
+#pins .battlePin[data-rank="4"] span{font-size:12px;font-weight:400}
+#pins .battlePin.sel span{font-size:16px;font-weight:bold}
+#pins .battlePin b{right:-9px;top:-9px;width:auto;min-width:20px;padding:0 3px}
+.measuring #pins .battlePin.shown{pointer-events:none;opacity:.38}
+#nearbyBattles{width:min(355px,92vw);max-height:75dvh;padding:18px 20px;overscroll-behavior:contain}
+#nearbyBattles h2{font-size:18px;margin:0 0 12px}
+#nearbyBattles button{min-width:34px;min-height:34px}
+#nearbyBattles [data-pick]{float:none;display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:600 15px "Microsoft YaHei",sans-serif;padding:12px 0;border-top:1px solid #253a4626}
+#nearbyBattles time{font:14px Georgia;white-space:nowrap;color:#735833}
+#nearbyBattles button:hover,#nearbyBattles [aria-current=true]{color:#a2452e}
+@media(pointer:coarse),(max-width:740px){
+ #battleOptions label{min-height:42px}
+ #pins .pin[data-rank]:after{content:"";position:absolute;inset:calc((var(--size) - 46px)/2);border-radius:50%}
+}
+@media(prefers-reduced-motion:reduce){#pins .battlePin{transition:none}}
