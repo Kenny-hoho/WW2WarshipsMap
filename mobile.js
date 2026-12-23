@@ -84,8 +84,15 @@ function initMobile(){
  phoneLayout()
  phoneQuery.addEventListener('change',()=>{phoneLayout();resize();draw()})
 
+ // Ignore a compatibility click from the swipe, but never the next tap.
+ document.addEventListener('pointerdown',()=>{openedBySwipe=false},true)
  document.addEventListener('click',e=>{
   if(!mobile())return
+  if(openedBySwipe&&e.detail&&main.contains(e.target)){
+   openedBySwipe=false
+   e.stopPropagation()
+   return
+  }
   if(!e.target.closest('aside,#menu'))closeTeam()
  },true)
  $('#panel').addEventListener('change',()=>{if(mobile()&&!layers[0].checked&&focusRoute!==-1)highlightRoute(focusRoute)})
@@ -218,7 +225,7 @@ function setupTimeline(){
  }
 }
 
-let fingers=new Map(),gesture,panFrame,lastTap
+let fingers=new Map(),gesture,panFrame,lastTap,openedBySwipe=false
 function cancelPan(){cancelAnimationFrame(panFrame);panFrame=null}
 function clearMapInput(){cancelPan();clearTimeout(lastTap?.action);gesture=null;lastTap=null;fingers.clear()}
 function momentum(vx,vy){
@@ -302,8 +309,9 @@ function setupMap(){
    const pin=e.target.closest('.pin')
    gesture={x,y,pin:pin?Number(pin.dataset.event):undefined,time:e.timeStamp,vx:0,vy:0,
     dismiss:$('aside').classList.contains('open')||!$('#panel').hidden}
+   gesture.edge=e.pointerType==='touch'&&!measuring&&!gesture.dismiss&&x<=Math.min(110,main.clientWidth*.25)
   }else{
-   clearTimeout(lastTap?.action);lastTap=null;gesture.drag=true;gesture.multi=true
+   clearTimeout(lastTap?.action);lastTap=null;gesture.drag=true;gesture.multi=true;gesture.edge=false
    gesture.pinch=fingers.size===2?[{time:e.timeStamp,scale}]:null
   }
  })
@@ -314,6 +322,16 @@ function setupMap(){
   if(!g.drag&&Math.hypot(x-g.x,y-g.y)<7)return
   g.drag=true
   clearTimeout(lastTap?.action);lastTap=null
+  // Hold the map still only while a leftward swipe is being resolved.
+  if(g.edge){
+   const left=g.x-x
+   if(left>Math.abs(y-g.y)*1.5){
+    fingers.set(e.pointerId,[x,y])
+    return
+   }
+   g.edge=false
+   old[0]=g.x;old[1]=g.y
+  }
   cancelAnimationFrame(anim);freeView()
   const other=[...fingers.values()].find(p=>p!==old)
   if(other){
@@ -337,6 +355,15 @@ function setupMap(){
   const g=gesture;gesture=null
   if(g.dismiss)return
   if(g.multi){pinchMomentum(g,e.timeStamp);return}
+  if(g.edge){
+   const [x,y]=local(e),left=g.x-x
+   if(left>=Math.max(14,Math.min(32,g.x*.6))&&left>Math.abs(y-g.y)*1.5){
+    clearTimeout(lastTap?.action);lastTap=null
+    openedBySwipe=true
+    $('aside').classList.add('open')
+    return
+   }
+  }
   if(!g.drag)mapTap(g,...local(e))
   else if(e.timeStamp-g.time<80&&Math.hypot(g.vx,g.vy)>.15)momentum(g.vx,g.vy)
  })
