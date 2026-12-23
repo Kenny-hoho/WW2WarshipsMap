@@ -1,0 +1,42 @@
+/* Compact controls reuse the directory and layer panel. */
+#panel{max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain}
+#libraryTabs:not([hidden]),#years>div{display:flex;align-items:center;gap:4px;margin:6px 0}
+#libraryTabs:not([hidden]){border-bottom:1px solid #ffffff20;margin-bottom:12px}
+#libraryTabs button,#years button{flex:auto;padding:8px 3px;min-height:40px;font-size:13px;white-space:nowrap;color:#abc1cc}
+#libraryTabs button[aria-pressed=true]{box-shadow:inset 0 -2px var(--gold);color:var(--gold)}
+#list .libraryRow{display:flex;align-items:center;gap:2px}
+#list .libraryRow [data-ship]{flex:1;min-width:0;padding-inline:7px;gap:4px}
+#list .libraryRow [data-ship]>span{min-width:0}
+#list .libraryRow .star{flex:none;display:grid;place-items:center;margin:0;padding:0;width:34px;height:46px;background:none;color:#a1b5bf;font-size:21px;border:0}
+#list .libraryRow .star[aria-pressed=true],#list .libraryRow .star:hover{color:var(--gold)}
+#list .classTitle{display:flex;align-items:center;gap:8px;color:#bed0d5;font-size:13px;margin:15px 4px 4px}
+.classTitle:after{content:"";height:1px;flex:1;background:#ffffff21}
+.classTitle span{order:1;color:#91abb8;font:12px Georgia,serif}
+#commonFilter{padding:10px 6px;margin-bottom:10px;border-bottom:1px solid #ffffff20}
+#commonFilter label{background:none;display:flex;align-items:center;gap:6px;margin:0;min-height:36px;border:0;padding:0;cursor:pointer;color:var(--gold)}
+#commonFilter input{width:18px;height:18px;accent-color:var(--gold)}
+#commonFilter small{display:block;font-size:12px;margin:4px 0;color:#b1c5ce}
+#years{padding-bottom:4px;margin-bottom:12px;border-bottom:1px solid #ffffff20}
+#years select,#routeStyle{background:#102b3c;color:#f1e9d8;border:1px solid #ffffff35;border-radius:4px;height:40px;font-size:14px;padding:0 6px;min-width:0}
+#years select{flex:1}
+#years span,#years select:disabled{color:#a1b5bf}
+#years #advanceYears{color:var(--gold);background:#ffffff0a;border-radius:4px}
+#routeStyle{width:100%;margin-bottom:5px}
+.records .battleResult{margin:14px 0;padding:10px 12px;background:#e9dfc8;border-left:3px solid #a34e35;line-height:1.65}
+.battleResult b{color:#943f2c;margin-right:10px}
+.records h4{margin:14px 0 6px;font-size:14px;color:#805939}
+.records small{display:block;color:#765f45;line-height:1.65;font-size:12px}
+.records .battleSource{font-size:14px;color:#28576b}
+.records .chips button{min-height:34px}
+@media (pointer:coarse){
+ #list .libraryRow .star{width:40px}
+ #years select,#routeStyle{font-size:16px}
+ #libraryTabs button,#years button{min-height:44px}
+}
+
+#years details{margin:8px 0 0}
+#years summary{cursor:pointer;font-size:13px;color:#bdcfd4;line-height:30px}
+#untilDate{box-sizing:border-box;width:100%;min-height:40px;background:#102b3c;color:#f1e9d8;border:1px solid #ffffff35;border-radius:4px;padding:5px;color-scheme:dark;font-size:16px}
+#routeKey:not([hidden]){display:block;font:12px/1.55 "Microsoft YaHei",sans-serif;white-space:normal;max-width:190px;color:#b1c5ce;margin-top:3px}
+#yearPause:not([hidden]){font-size:16px;color:var(--gold);width:30px}
+#battleOptions label:has(input:disabled){opacity:.65}

@@ -159,7 +159,8 @@ function draw(){
  if(layers[2].checked){
  for(let i=-180;i<180;i+=step){let x=project(i,0)[0];c.moveTo(x,0);c.lineTo(x,h);c.fillText(Math.abs(i)+'°'+(i<0?'W':'E'),x+4,15)}
  for(let i=-90;i<=90;i+=step){let y=cy-i*scale;c.moveTo(0,y);c.lineTo(w,y);c.fillText(Math.abs(i)+'°'+(i<0?'S':'N'),5,y-4)}c.stroke()}
- if(layers[0].checked&&mode!==1)drawRoutes(c)
+ if(layers[0].checked&&mode!==1&&!(mode===2&&sharedOnly))drawRoutes(c)
+ else routePaths=[]
  drawTools(c)
  const boxes=viewportGuards.slice(),eventNames=new Set()
  if(mode===1)battleMap.draw(boxes,eventNames)
@@ -300,7 +301,7 @@ function move(x,y,s,smooth=true){
 function fit(smooth=true){
  resize()
  let points=events().map((_,i)=>place(i))
- if(mode===1&&battleMap.filter()!=='all'){
+ if(mode===1&&(!yearStart||battleMap.filter()==='major')&&battleMap.filter()!=='all'){
   const major=points.filter((_,i)=>battleMap.rank(i)===1)
   if(major.length)points=major
  }
@@ -351,12 +352,12 @@ function details(profile=false){
 function render(profile=false){
  hideTip()
  if(mode)modeDetails()
- else details(profile)
+ else{rememberShip();details(profile)}
  list()
  $('#ship').textContent=fleet[selected][0]+' '+fleet[selected][2]
  $('#play').hidden=!!mode
  $('footer small').textContent=['生涯时间轴','按日期排列','共同战役显示舰数'][mode]
- if(mode)$('#ship').textContent=mode===1?'战役时间轴':'对比 · '+team.size+' 艘'
+ if(mode)$('#ship').textContent=mode===1?(yearStart?yearLabel():'战役时间轴'):(sharedOnly?'共同':'对比')+' · '+team.size+' 艘'
  $('#count').textContent=(index+1)+' / '+events().length
  $('#count').setAttribute('aria-label','查看完整时间轴，当前第 '+(index+1)+' 项，共 '+events().length+' 项')
  fleetLayout=null
@@ -377,7 +378,7 @@ function choose(i,key){
  $('aside').classList.remove('open');render(!key);if(key)center();else fit()
 }
 function center(){let [x,y]=place(index);move(x,y,Math.max(destination?.s??scale,Math.min(available/88,11),mode===1?battleMap.focusScale():0))}
-function go(i){stop();if(mode===1&&mobile()&&!sheetLevel)snap(1,false);index=(i+events().length)%events().length;render();center()}
+function go(i){stopYears();stop();if(mode===1&&mobile()&&!sheetLevel)snap(1,false);index=(i+events().length)%events().length;render();center()}
 function closeCard(){if(mobile())return snap(0);stop();card.hidden=true;resize();draw()}
 $('#prev').onclick=()=>go(index-1)
 $('#next').onclick=()=>go(index+1)

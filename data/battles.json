@@ -14,7 +14,15 @@
     "date": "1942.06.04",
     "background": "日军试图夺取中途岛，诱出美军航母决战。美军提前获悉进攻计划，在岛东北海域设伏。",
     "summary": "日军试图夺取中途岛，美军提前获悉计划，在岛东北海域设伏。",
-    "importance": 1
+    "importance": 1,
+    "detail": {
+      "start": "1942.06.04",
+      "end": "1942.06.07",
+      "course": "6 月 4 日，美军俯冲轰炸机先后重创日军四艘航母。约克城号在空袭中受损，后遭潜艇攻击。",
+      "result": "日军损失赤城、加贺、苍龙、飞龙四舰，美军损失约克城号。",
+      "impact": "日军未能占领中途岛，航母机动力量遭受重创。",
+      "source": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1942/midway.html"
+    }
   },
   {
     "id": "东",
@@ -38,7 +46,15 @@
     "location": "马",
     "date": "1944.06.19",
     "background": "美军登陆塞班岛后，日本机动舰队从西面接近。第一天的战斗以拦截日军机群为主，第二天美军在傍晚发起远程追击。",
-    "importance": 1
+    "importance": 1,
+    "detail": {
+      "start": "1944.06.19",
+      "end": "1944.06.20",
+      "course": "19 日，美军潜艇分别击沉翔鹤号和大凤号。20 日傍晚，美军舰载机追击撤退中的日军编队，击沉飞鹰号。",
+      "result": "日军损失三艘航母和大量舰载机。",
+      "impact": "日军航母航空兵遭到重创，未能阻止美军在马里亚纳群岛的攻势。",
+      "source": "https://www.history.navy.mil/content/history/museums/nmusn/explore/photography/wwii/wwii-pacific/mariana-islands/philippine-sea.html"
+    }
   },
   {
     "id": "莱",
@@ -46,7 +62,15 @@
     "location": "莱",
     "date": "1944.10.24",
     "background": "日军试图从多个方向突入莱特湾。美军快速航母先攻击穿越锡布延海的中央舰队，随后北上追击日军航母。",
-    "importance": 1
+    "importance": 1,
+    "detail": {
+      "start": "1944.10.23",
+      "end": "1944.10.26",
+      "course": "锡布延海、苏里高海峡、萨马岛外海和恩加尼奥角附近先后交战。日军北方舰队以航母吸引美军主力北上。",
+      "result": "日军中央舰队在萨马岛外海交战后撤退，未能摧毁莱特湾的登陆船团。",
+      "impact": "美军保住了登陆场，日军水面舰队继续大规模协同出击的能力受到削弱。",
+      "source": "https://www.history.navy.mil/content/history/nhhc/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1944/battle-of-leyte-gulf/calmness-courage-and-efficiency.html"
+    }
   },
   {
     "id": "冲",
@@ -54,7 +78,15 @@
     "location": "冲",
     "date": "1945.05.14",
     "background": "美军围绕冲绳岛维持海空封锁，并攻击九州的航空基地。本站采用企业号最后一次严重受损的日期作为该舰的战役节点。",
-    "importance": 1
+    "importance": 1,
+    "detail": {
+      "start": "1945.04.01",
+      "end": "1945.06.21",
+      "course": "4 月 1 日，美军在冲绳本岛登陆。舰队持续掩护地面作战，同时抵御来自日本本土的空袭和特攻。",
+      "result": "美军占领冲绳本岛。此处按美军登陆至有组织抵抗基本结束计算。",
+      "impact": "盟军获得了靠近日本本土的前进基地。",
+      "source": "https://www.history.navy.mil/content/history/museums/nmusn/explore/photography/wwii/wwii-pacific/okinawa.html"
+    }
   },
   {
     "id": "珊",
@@ -62,7 +94,15 @@
     "location": "珊",
     "date": "1942.05.08",
     "background": "日军试图从海上进攻莫尔兹比港。5 月 7 日双方先后打击外围舰船，次日航母主力互相发动空袭。",
-    "importance": 1
+    "importance": 1,
+    "detail": {
+      "start": "1942.05.04",
+      "end": "1942.05.08",
+      "course": "双方舰队主要依靠舰载机攻击对方舰艇，航母编队没有直接交火。",
+      "result": "美军损失列克星敦号，日军损失祥凤号。",
+      "impact": "日军从海上进攻莫尔兹比港的行动受阻。",
+      "source": "https://www.history.navy.mil/research/histories/ship-histories/danfs/c/coral-sea.html"
+    }
   },
   {
     "id": "珍",
@@ -70,7 +110,15 @@
     "location": "港",
     "date": "1941.12.07",
     "background": "六艘日军航母从瓦胡岛以北分两波放飞飞机，袭击珍珠港舰艇及岛上机场。图中标记为袭击目标。",
-    "importance": 1
+    "importance": 1,
+    "detail": {
+      "start": "1941.12.07",
+      "end": "1941.12.07",
+      "course": "日军重点打击停泊的战列舰及周边机场。美军航母当时均不在港内。",
+      "result": "美军太平洋舰队多艘战列舰沉没或受损。",
+      "impact": "美国随后对日宣战。港内油库和修理设施得以保存，支撑了后续作战。",
+      "source": "https://www.history.navy.mil/pearlharbor"
+    }
   },
   {
     "id": "达",
@@ -155,7 +203,15 @@
     "location": "瓜海",
     "background": "双方争夺亨德森机场周边海域的控制权。海上夜战与次日的空袭紧密相连。",
     "shortName": "瓜岛海战",
-    "importance": 1
+    "importance": 1,
+    "detail": {
+      "start": "1942.11.12",
+      "end": "1942.11.15",
+      "course": "双方水面舰艇在瓜岛附近夜战，白天的航空攻击又打击了日军增援船队。",
+      "result": "日军未能按计划压制亨德森机场、向岛上输送增援。",
+      "impact": "日军在所罗门群岛东部夺回主动权的尝试受挫。",
+      "source": "https://www.history.navy.mil/content/history/nhhc/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1942/guadalcanal/naval-battle-of-guadalcanal.html"
+    }
   },
   {
     "id": "特鲁",

@@ -8,7 +8,9 @@ const shipsAt=i=>mode?grouped[i][2]:[selected]
 const namesAt=i=>shipsAt(i).map(id=>fleet[id][0]).join('、')
 function setMode(next){
  battleMap.switchLayers(mode,next)
+ if(next!==mode){stopYears();shelf='all'}
  mode=next
+ syncRoute()
  document.body.dataset.mode=mode
  Array.from($('#modes').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))
  $('#query').placeholder=mode===1?'战役、军舰或年份':'舰名、舷号、舰级或战役'
@@ -33,19 +35,29 @@ function rebuild(key,show=true){
  for(const id of mode===1?fleet.keys():team){
   for(const [k,date] of fleet[id][6]){
    const battle=places[k][3]==='战役'
-   if(mode===1&&!battle)continue
+   if(mode===1&&(!battle||!withinYears(battleInfo[k].date)))continue
    const uid=battle?k:k+":"+id
    if(!rows.has(uid))rows.set(uid,[k,battle?battleInfo[k].date:date,[]])
    rows.get(uid)[2].push(id)
   }
  }
  grouped=[...rows.values()].sort((a,b)=>a[1].localeCompare(b[1]))
+ if(mode===2){
+  const common=grouped.filter(([k,,ids])=>battleInfo[k]&&team.size>1&&ids.length===team.size)
+  commonCount=common.length
+  if(!commonCount)sharedOnly=false
+  if(sharedOnly)grouped=common
+ }
  index=grouped.findIndex(e=>e[0]===key)
+ if(index<0&&mode===1&&yearStart){
+  const rank=Math.min(...grouped.map(([k])=>battleInfo[k].importance))
+  index=grouped.findIndex(([k])=>battleInfo[k].importance===rank)
+ }
  if(index<0)index=grouped.findIndex(e=>e[0]==='中')
  if(index<0)index=0
  if(!show)return
  render()
- if(mode===1&&battleMap.filter()==='auto'&&battleMap.rank(index)>1)center()
+ if(mode===1&&!yearStart&&battleMap.filter()==='auto'&&battleMap.rank(index)>1)center()
  else fit()
 }
 function directory(){
@@ -71,12 +83,10 @@ function battleList(terms){
 }
 function modeDetails(){
  const [key,date,ids]=grouped[index],p=places[key]
- const context=battleInfo[key]?.summary||battleInfo[key]?.background
  card.hidden=false
- card.innerHTML=`<section><b>${mode===2&&ids.length>1?'共同战役':p[3]}</b><div></div>已收录 ${ids.length} 艘<button title="关闭详情" onclick="closeCard()">×</button></section>
- <div class="content records"><h2>${p[2]}</h2><em>${date}　·　${coordinate(p)}</em>
- ${context?'<h3>战役背景</h3><p>'+context+'</p>':''}
- ${ids.map(id=>`<section style="--ship:${colors[id]}" data-ship="${id}"><strong>${fleet[id][0]}</strong><div></div>${archiveLink(id)}<button onclick="choose(${id},'${key}')">查看生涯 ›</button></section><p>${fleet[id][6].find(e=>e[0]===key)[2]}</p>`).join('')}</div>`
+ const type=mode===2&&ids.length>1?'共同战役':p[3]
+ card.innerHTML=`<section><b>${type}</b><div></div>${mode===2?'已选':'已收录'} ${ids.length} 艘<button title="关闭详情" onclick="closeCard()">×</button></section>
+ <div class="content records">${describeBattle(key,date,ids)}</div>`
  card.scrollTop=0
 }
 function pinStyle(i){
@@ -149,10 +159,12 @@ function drawRoutes(c){
   const color=mode?colors[id]:'#f2c887'
   const log=fleet[id][6]
   for(let i=1;i<log.length;i++){
+   const live=!mode&&(timer||paused)&&i===index+1
+   if(!live&&!inRoute(i))continue
    const leg=course(log[i-1][0],log[i][0],progress)
    for(let part=0;part<leg.path.length-1;part++){
    const point=segment(leg.path[part],leg.path[part+1],(j-(ids.length-1)/2)*(leg.path.length>2?4:21))
-   const moving=!mode&&(timer||paused)&&i===index+1
+   const moving=live
    const dim=mode?highlighted>=0&&highlighted!==id:i>index
    const [x,y]=point(0),[endX,endY]=point(1)
    for(const offset of [-360*scale,0,360*scale]){
@@ -169,7 +181,9 @@ function drawRoutes(c){
      c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(2*mx-(x+u)/2,2*my-(y+v)/2,u,v)
      c.strokeStyle=color;c.lineWidth=width;c.globalAlpha=alpha;c.stroke()
     }
-    c.setLineDash([6,5]);line(1,dim?(mode?.2:.48):1,highlighted===id?3:1.8)
+    const current=!mode&&i===index
+    c.setLineDash(mode||dim?[6,5]:[])
+    line(1,dim?(mode?.2:.35):current||mode?1:.82,current||highlighted===id?3:1.8)
     c.setLineDash([])
     if(moving){
      line(part<leg.i?1:part>leg.i?0:leg.t,1,2.6)
@@ -263,7 +277,7 @@ function play(){
    else draw()
   }else{resize();draw()}
  }else if(!paused){index=0;render();move(...place(0).slice(0,2),Math.min(12,Math.max(6,scale)))}
- paused=false;layers[0].checked=true
+ paused=false
  $('#play').textContent='Ⅱ';$('#play').title='暂停播放'
  startTime=performance.now()-elapsed/playbackSpeed;timer=requestAnimationFrame(sail)
 }

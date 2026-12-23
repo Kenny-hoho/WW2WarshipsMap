@@ -33,7 +33,7 @@ function addGroup(parent,key,title,ids,country=false){
   if(group.children.length>1)return
   if(country){
    for(const [type,members] of groupShips(ids,'type'))addGroup(group,key+'-'+type,type,members)
-  }else group.insertAdjacentHTML('beforeend',ids.map(shipRow).join(''))
+  }else group.insertAdjacentHTML('beforeend',classRows(ids))
  }
  group.ontoggle=()=>{
   if(!group.isConnected)return
@@ -45,9 +45,10 @@ function addGroup(parent,key,title,ids,country=false){
 }
 function list(){
  directory()
+ updateLibrary()
  const root=$('#list')
  const terms=$('#query').value.trim().replace(/(cvl?)[ -]+(?=\d)/ig,'$1').split(/\s+/).map(normalizeQuery).filter(Boolean)
- const key=JSON.stringify([mode,terms])
+ const key=JSON.stringify(mode===1?[mode,terms,yearStart,yearEnd]:[mode,terms,shelf,shelf==='recent'?library.recent:null])
  if(root.dataset.key===key){
   if(mode===2){
    for(const group of root.querySelectorAll('details'))group.querySelector('small').textContent=groupCount(group.members)
@@ -65,9 +66,13 @@ function list(){
  }
  root.dataset.key=key
  if(mode===1)return battleList(terms)
- const ids=fleet.map((_,i)=>i)
- if(terms.length){
-  root.innerHTML=ids.filter(i=>terms.every(q=>fleetTerms[i].includes(q))).map(shipRow).join('')||'未找到匹配的军舰'
+ const ids=shelf==='all'?fleet.map((_,i)=>i):[...(shelf==='stars'?library.stars:library.recent)].map(id=>shipIdMap.get(id))
+ if(shelf!=='all'&&!ids.length){
+  root.innerHTML='<small>'+(shelf==='stars'?'点击舰名旁的 ☆ 添加收藏':'浏览过的军舰会显示在这里')+'</small>'
+  return
+ }
+ if(terms.length||shelf!=='all'){
+  root.innerHTML=ids.filter(i=>terms.every(q=>fleetTerms[i].includes(q))).map(libraryRow).join('')||'未找到匹配的军舰'
   return
  }
  if(!openGroups.has(mode))openGroups.set(mode,new Set())
@@ -85,6 +90,7 @@ function setupTimelinePicker(){
  const trigger=$('#count')
  trigger.onclick=()=>{
   if(timer)play()
+  stopYears()
   hideTip()
   const title=[fleet[selected][0]+' · 生涯时间轴','战役时间轴','多舰对比 · 时间轴'][mode]
   const years=[...new Set(events().map(e=>e[1].slice(0,4)))]
@@ -118,7 +124,7 @@ const viewKey='naval-atlas-view-v1'
 let profileOpen=false
 function saveView(){
  const [key,date]=events()[index]
- const state={ship:catalog[selected].id,key,date,participants:shipsAt(index).map(i=>catalog[i].id),mode,team:[...team].map(i=>catalog[i].id),
+ const state={...phaseSettings(),ship:catalog[selected].id,key,date,participants:shipsAt(index).map(i=>catalog[i].id),mode,team:[...team].map(i=>catalog[i].id),
   lon:destination?.x??lon,lat:destination?.y??lat,scale:destination?.s??scale,
   sheetLevel,profileOpen,hidden:card.hidden,scroll:card.scrollTop,
   layers:battleMap.layerState(),density:battleMap.filter(),cluster:$('#combineBattles').checked}
@@ -141,6 +147,7 @@ function restoreView(){
  team=new Set(ids)
  setMode(state.mode)
  battleMap.restoreLayers(state.layers)
+ restoreSettings(state)
  if(['auto','major','all'].includes(state.density))$('#battleOptions [value="'+state.density+'"]').checked=true
  $('#combineBattles').checked=state.cluster!==false
  if(mode)rebuild(state.key,false)
@@ -162,6 +169,7 @@ function startAtlas(){
  setupDirectory()
  setupTimelinePicker()
  battleMap.init()
+ setupExploration()
  initExplore()
  initMobile()
  const direct=/^#(vessel-|ship-|cv6-)/.test(location.hash)&&performance.getEntriesByType('navigation')[0]?.type!=='reload'

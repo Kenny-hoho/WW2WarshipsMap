@@ -445,7 +445,7 @@ function pinchMomentum(g,now){
  panFrame=requestAnimationFrame(tick)
 }
 function routeAt(x,y){
- if(mode!==2||!layers[0].checked)return
+ if(mode!==2||sharedOnly||!layers[0].checked)return
  for(const width of [6,14,24]){
   routeCtx.lineWidth=width
   const hit=routePaths.find(([id,path])=>routeCtx.isPointInStroke(path,x,y))

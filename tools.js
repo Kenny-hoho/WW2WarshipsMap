@@ -100,7 +100,7 @@ function initExplore(){
  const target='[data-event],[data-ship]'
  document.addEventListener('pointerover',e=>{
   const el=e.target.closest(target)
-  if(el&&e.pointerType==='mouse'&&!el.contains(e.relatedTarget)&&!measuring)preview(el)
+  if(el&&!mobile()&&e.pointerType==='mouse'&&!el.contains(e.relatedTarget)&&!measuring)preview(el)
  })
  document.addEventListener('pointerout',e=>{
   const el=e.target.closest(target)

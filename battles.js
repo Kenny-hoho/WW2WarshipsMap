@@ -81,13 +81,14 @@ const battleMap=(()=>{
  function layout(){
   const thresholds=levels(),choice=filter(),cluster=$('#combineBattles').checked
   const tier=thresholds.filter(t=>scale>=t).length-1
-  const limit=choice==='auto'?Math.min(tier,4):choice==='all'?4:1
+  const first=yearStart?Math.min(...pins.map(p=>p.level)):1
+  const limit=choice==='auto'?Math.max(first,Math.min(tier,4)):choice==='all'?4:1
   const names=choice==='auto'?Math.max(1,tier-1):limit
   const period=360*scale
   const dx=(x,u)=>Math.abs(x-u-period*Math.round((x-u)/period))
   groups=[]
   for(const p of pins){
-   let visible=p.level<=limit
+   let visible=p.level<=limit||(yearStart&&choice==='auto'&&p.i===index)
    p.x=p.lng*scale;p.y=-p.lat*scale
    if(visible){
     const near=groups.find(g=>Math.hypot(dx(g.x,p.x),g.y-p.y)<Math.max(mobile()?44:0,p.r+g.r+6))
