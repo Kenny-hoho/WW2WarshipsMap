@@ -8,7 +8,7 @@
  #menu,#layers{width:44px;height:44px;padding:0;font-size:20px;border:none}
  #layers{font-size:0}
  #layers:after{content:"图层";font:14px "Microsoft YaHei";color:var(--gold)}
- aside{display:block;touch-action:pan-y pinch-zoom;width:min(86vw,340px);padding:12px 15px;visibility:hidden;transform:translate3d(-100%,0,0);transition:transform .26s cubic-bezier(.22,.75,.25,1),visibility 0s .26s}
+ aside{z-index:11;display:block;touch-action:pan-y pinch-zoom;width:min(86vw,340px);padding:12px 15px;visibility:hidden;transform:translate3d(-100%,0,0);transition:transform .26s cubic-bezier(.22,.75,.25,1),visibility 0s .26s}
  aside.open{visibility:visible;transform:translate3d(0,0,0);transition-delay:0s}
  aside.sliding{visibility:visible;transition:none}
  aside+main:after{content:"";position:absolute;inset:0;pointer-events:none;background:#02111d66;z-index:5;opacity:0;transition:opacity .26s}

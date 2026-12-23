@@ -31,3 +31,20 @@ article,.pin{will-change:transform}
 #list .active .pennant{color:inherit}
 #list button[data-ship][aria-pressed]{grid-template-columns:1fr auto}
 #list button[data-ship] i{position:static;margin-right:5px}
+
+/* Jump to a dated event from the existing timeline counter. */
+footer #count{width:auto;min-width:46px;white-space:nowrap;text-decoration:underline dotted #e6c18288;text-underline-offset:5px}
+footer #count:hover{color:#ffe5aa}
+#eventPicker{width:min(410px,94vw);max-height:78dvh;padding:0;overflow:hidden}
+#eventPicker[open]{display:flex;flex-direction:column}
+#eventPicker section{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#102635;color:#f4efdf}
+#eventPicker strong{flex:1;line-height:1.4}
+#eventPicker select{background:#193849;color:var(--gold);border:1px solid #ffffff38;border-radius:4px;padding:6px;font:15px Georgia}
+#eventPicker button{float:none;min-height:40px;min-width:34px}
+#eventPicker>div{overflow:auto;overscroll-behavior:contain;padding:0 16px 12px}
+#eventPicker h3{margin:12px 0 4px}
+#eventPicker [data-jump]{display:flex;width:100%;align-items:center;gap:14px;text-align:left;border-top:1px solid #152d401f;font:15px/1.45 "Microsoft YaHei",sans-serif;padding:10px 8px;min-height:46px}
+#eventPicker time{color:#805939;font:15px Georgia}
+#eventPicker small{display:block;color:#635845;margin-top:4px}
+#eventPicker [data-jump]:hover{background:#e8e1cd;color:#803e27}
+#eventPicker [aria-current=true]{color:#983f28;background:#ead7b3;font-weight:bold;box-shadow:inset 3px 0 #a24a35}

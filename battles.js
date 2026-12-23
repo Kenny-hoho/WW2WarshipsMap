@@ -133,16 +133,31 @@ const battleMap=(()=>{
   if(key!==layoutKey){layoutKey=key;layout()}
   for(const p of groups){
    const [x,y]=project(p.lng,p.lat)
+   const outside=x< -40||x>available+40||y< -40||y>h+40
+   if(p.outside!==outside){p.el.hidden=outside;p.outside=outside}
+   if(outside)continue
    p.el.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)'
    const inside=x>=0&&x<=available&&y>=0&&y<=h
-   p.label.hidden=!p.offset||!inside
+   p.label.hidden=!p.offset||!inside||!safeLabel(x+p.offset[0],y+p.offset[1],p.offset[2])
    if(!inside)continue
    boxes.push([x-p.r,y-p.r,x+p.r,y+p.r])
-   if(!p.offset)continue
+   if(p.label.hidden)continue
    const [a,b,r]=p.offset
    eventNames.add(p.name)
    boxes.push([x+a-r,y+b-16,x+a+r,y+b+16])
   }
  }
- return {init,switchLayers,rank,filter,focusScale,render,activate,draw}
+ function layerState(){
+  const active=layers.map(input=>input.checked)
+  return mode===1?[fleetLayers,active]:[active,battleLayers]
+ }
+ function restoreLayers(state){
+  if(!Array.isArray(state))return
+  const valid=values=>Array.isArray(values)&&values.length===layers.length&&values.every(v=>typeof v==='boolean')?values:undefined
+  fleetLayers=valid(state[0])
+  battleLayers=valid(state[1])
+  const active=mode===1?battleLayers:fleetLayers
+  if(active)layers.forEach((input,i)=>input.checked=active[i])
+ }
+ return {layerState,restoreLayers,init,switchLayers,rank,filter,focusScale,render,activate,draw}
 })()

@@ -69,13 +69,25 @@ const typeStyle={
  province:[14,'#ede0b9',Infinity],shoal:[13,'#acd9e2',Infinity],
  port:[13,'#ffda93',Infinity],city:[12,'#dae3df',Infinity]
 }
+// Reuse a padded geographic window during pan and zoom, preserving name priority.
+let nameWindow
+function nearbyNames(){
+ const rx=available/(2*scale),ry=h/(2*scale)
+ if(!nameWindow||Math.abs(wrap(lon-nameWindow.lon))+rx>nameWindow.rx||
+    Math.abs(lat-nameWindow.lat)+ry>nameWindow.ry||rx*3<nameWindow.rx||ry*3<nameWindow.ry){
+  const width=rx*1.6,height=ry*1.6
+  const rows=mapNames.filter(row=>Math.abs(row[3]-lat)<=height&&Math.abs(wrap(row[2]-lon))<=width)
+  nameWindow={lon,lat,rx:width,ry:height,rows}
+ }
+ return nameWindow.rows
+}
 function drawNames(c,boxes,eventNames){
  const shown=new Set(),centerY=anchorY()
  const bottom=h
  c.save()
  c.textAlign='center';c.textBaseline='middle';c.lineJoin='round'
  let mainland
- for(const [level,kind,lng,latitude,base] of mapNames){
+ for(const [level,kind,lng,latitude,base] of nearbyNames()){
   if(level>scale)break
   if(base==='南海诸岛'&&scale>=16)continue
   const [size,color,limit]=typeStyle[kind]

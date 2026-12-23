@@ -11,7 +11,7 @@ function setMode(next){
  mode=next
  document.body.dataset.mode=mode
  Array.from($('#modes').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===mode))
- $('#query').placeholder=mode===1?'搜索战役或参战军舰':'搜索舰名或舷号'
+ $('#query').placeholder=mode===1?'战役、军舰或年份':'舰名、舷号、舰级或战役'
  $('#panel input').disabled=mode===1
  $('#legend').innerHTML=mode===2?'数字为共同参战舰数 · 各色虚线为示意航线':mode===1?'⚔︎　标记大小表示战役等级 · 数字表示附近战役数':'<i>⚓︎</i>建造 / 驻泊　<i>⚔︎</i>战役　<i>◆</i>退役 / 沉没　<span>┄┄</span> 示意航线'
 }
@@ -28,7 +28,7 @@ function switchMode(next){
  if(next===2&&!team.size)team=new Set([selected,0,1,3])
  setMode(next);rebuild(key)
 }
-function rebuild(key){
+function rebuild(key,show=true){
  const rows=new Map()
  for(const id of mode===1?fleet.keys():team){
   for(const [k,date] of fleet[id][6]){
@@ -43,7 +43,10 @@ function rebuild(key){
  index=grouped.findIndex(e=>e[0]===key)
  if(index<0)index=grouped.findIndex(e=>e[0]==='中')
  if(index<0)index=0
- render();fit()
+ if(!show)return
+ render()
+ if(mode===1&&battleMap.filter()==='auto'&&battleMap.rank(index)>1)center()
+ else fit()
 }
 function directory(){
  $('aside strong').textContent=['军舰名录','战役名录','选择对比军舰'][mode]
@@ -57,11 +60,11 @@ function toggleShip(id){
  }else team.add(id)
  rebuild(key)
 }
-function battleList(){
- const q=$('#query').value.trim().toLowerCase()
+function battleList(terms){
  const rows=grouped.map(([k,date],i)=>{
   const name=places[k][2]
-  return (name+namesAt(i)+date).includes(q)?
+  const text=eventTerms(k)+'|'+date
+  return terms.every(q=>text.includes(q)||shipsAt(i).some(id=>shipTerms[id].includes(q)))?
    `<button data-event="${i}" class="${index===i?'active':''}" onclick="go(${i});$('aside').classList.remove('open')"><b>${name}</b><small>${date}　·　${shipsAt(i).length} 艘</small></button>`:''
  })
  $('#list').innerHTML=rows.join('')||'未找到匹配记录'
@@ -120,9 +123,16 @@ function legs(a,b){
  if(a==='锡'&&b==='中')return [places[a],[90,-7],[110,-13],[140,-11],[153,-12],[163,1],places[b]]
  return [places[a],places[b]]
 }
+const routeCache=new Map()
 function course(a,b,t){
- const path=legs(a,b),sizes=path.slice(1).map((p,i)=>Math.hypot(wrap(p[0]-path[i][0]),p[1]-path[i][1]))
- const total=d3.sum(sizes)
+ const key=a+'|'+b
+ let cached=routeCache.get(key)
+ if(!cached){
+  const path=legs(a,b),sizes=path.slice(1).map((p,i)=>Math.hypot(wrap(p[0]-path[i][0]),p[1]-path[i][1]))
+  cached={path,sizes,total:d3.sum(sizes)}
+  routeCache.set(key,cached)
+ }
+ const {path,sizes,total}=cached
  let distance=t*total
  for(let i=0;i<sizes.length;i++){
   if(distance<=sizes[i]||i===sizes.length-1)return {path,i,t:Math.min(1,distance/(sizes[i]||1))}
@@ -204,7 +214,7 @@ function freeView(){
 function toggleFollow(){
  following=!following
  if(following){
-  cancelPan();cancelAnimationFrame(anim)
+  cancelPan();interruptFlight()
   if(progress>0&&index<events().length-1){followBoat();draw()}
   else center()
  }
@@ -233,7 +243,7 @@ function sail(now){
   startTime=now;elapsed=progress=0;draw()
  }
  if(progress>0){
-  if(!mobile()||following){cancelAnimationFrame(anim);followBoat()}
+  if(!mobile()||following){interruptFlight();followBoat()}
   draw()
  }
  timer=requestAnimationFrame(sail)

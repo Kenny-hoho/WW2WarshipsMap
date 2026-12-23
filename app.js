@@ -67,6 +67,16 @@ if(window.OffscreenCanvas&&window.Worker){
   detail?.bitmap.close();detail=data;draw()
  }
 }
+let fineRequested=false,fineRetry=0
+function requestFineCoast(){
+ if(fineRequested||Date.now()<fineRetry)return
+ fineRequested=true
+ const script=document.createElement('script')
+ script.src='coast-detail.js'
+ script.onload=()=>loadFineCoast(fineCoast)
+ script.onerror=()=>{fineRequested=false;fineRetry=Date.now()+30000;script.remove()}
+ document.head.append(script)
+}
 function loadFineCoast(paths){
  if(!worker)return
  worker.postMessage(paths)
@@ -91,6 +101,7 @@ function drawCoast(cx,cy){
  }
  // Refine close-ups off the main thread, with a margin for subsequent pans.
  if(worker&&scale>10)detailTimer=setTimeout(()=>{
+  requestFineCoast()
   const pad=256,r=Math.min(devicePixelRatio,1.5)
   worker.postMessage({x:cx+pad,y:cy+pad,lon,anchor:available/2,s:scale,r,pad,
    width:Math.ceil((w+2*pad)*r),height:Math.ceil((h+2*pad)*r),id:revision})
@@ -111,6 +122,7 @@ function resize(){
  h=phone?(side&&sheetLevel!==0?main.clientHeight:sheetMapHeight||Math.max(120,tray.offsetTop)):$('footer').offsetTop
  available=w-(card.hidden||mobile()?0:card.offsetWidth+25)
  if(mobile()){main.style.setProperty("--map-height",h+"px");main.style.setProperty("--map-width",w+"px")}
+ updateGuards()
  let r=Math.min(devicePixelRatio,2)
  if(canvas.width===Math.floor(w*r)&&canvas.height===Math.floor(h*r))return
  canvas.width=w*r;canvas.height=h*r;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(r,0,0,r,0,0)
@@ -148,79 +160,140 @@ function draw(){
  for(let i=-90;i<=90;i+=step){let y=cy-i*scale;c.moveTo(0,y);c.lineTo(w,y);c.fillText(Math.abs(i)+'°'+(i<0?'S':'N'),5,y-4)}c.stroke()}
  if(layers[0].checked&&mode!==1)drawRoutes(c)
  drawTools(c)
- const boxes=[],eventNames=new Set()
+ const boxes=viewportGuards.slice(),eventNames=new Set()
  if(mode===1)battleMap.draw(boxes,eventNames)
  else drawFleetPins(c,boxes,eventNames)
  if(layers[2].checked)boxes.push([0,0,w,18],[0,0,31,h])
- boxes.push([0,0,mobile()?65:100,mobile()?80:120])
- if(mobile())boxes.push([w-55,0,w,237],[54,0,w-52,52])
- else boxes.push([0,h-270,65,h],[0,h-58,655,h])
  drawNames(c,boxes,eventNames)
 }
-function drawFleetPins(c,boxes,eventNames){
- // Lay out pins and labels in map coordinates. Panning only translates the result.
- const used=[],labels=[]
+// Pin placement uses world pixels so a pan does not reshuffle nearby events.
+let fleetLayout,viewportGuards=[]
+function updateGuards(){
+ const base=main.getBoundingClientRect()
+ viewportGuards=['#controls','#readout','#compass','#legend','#distance'].map(selector=>{
+  const r=$(selector).getBoundingClientRect()
+  return r.width&&r.height?[r.left-base.left-4,r.top-base.top-4,r.right-base.left+4,r.bottom-base.top+4]:null
+ }).filter(Boolean)
+}
+function overlaps(a,b){
+ return a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]
+}
+function safeLabel(x,y,r){
+ const rect=[x-r,y-16,x+r,y+16]
+ if(rect[0]<3||rect[1]<3||rect[2]>available-3||rect[3]>h-3)return false
+ return !viewportGuards.some(box=>overlaps(rect,box))
+}
+function layoutFleet(){
  const period=360*scale
  const delta=d=>d-period*Math.round(d/period)
  const buttons=[...$('#pins').children]
  const order=buttons.map((_,i)=>i).filter(i=>i!==index)
- // Give major battles first choice of space without changing the route or timeline.
- if(!mode)order.sort((a,b)=>(+buttons[a].dataset.rank||5)-(+buttons[b].dataset.rank||5))
+ const priority=i=>mode===2&&focusRoute!==-1&&shipsAt(i).includes(focusRoute)?0:battleInfo[events()[i][0]]?.importance||5
+ order.sort((a,b)=>priority(a)-priority(b))
+ const pins=[]
+ const phone=mobile()
  for(const i of [index,...order]){
   const el=buttons[i],label=el.querySelector('span')
   const [lng,latitude,name]=place(i)
-  const target=lng*scale,originalY=-latitude*scale
-  const faded=mobile()&&mode===2&&focusRoute!==-1&&!shipsAt(i).includes(focusRoute)
+  const faded=phone&&mode===2&&focusRoute!==-1&&!shipsAt(i).includes(focusRoute)
   el.classList.toggle('muted',faded)
-  const near=(x,y,r)=>used.some(([u,v])=>Math.hypot(delta(u-x),v-y)<r)
-  el.hidden=mobile()&&i!==index&&scale<12&&near(target,originalY,mode===2?37:25)
-  if(el.hidden)continue
-  // Keep close-up markers on the same side of their port throughout a pan.
-  const base=target+Math.max(0,Math.min(70,(scale-55)*3))
-  let x=base,y=originalY
-  for(let attempt=0;near(x,y,44);attempt++){
-   const radius=48*(1+Math.floor(attempt/6)),angle=attempt*Math.PI/3
-   x=base+Math.cos(angle)*radius;y=originalY+Math.sin(angle)*radius
-  }
-  used.push([x,y])
-  const [px,py]=project(lng,latitude)
-  const sx=px+(x-target),sy=py+(y-originalY)
-  if(x!==target||y!==originalY){
-   c.strokeStyle='#fae9c3';c.lineWidth=1;c.beginPath();c.moveTo(px,py);c.lineTo(sx,sy);c.stroke()
-  }
-  el.style.transform='translate3d('+sx+'px,'+sy+'px,0) translate(-50%,-50%)'
   const r=i===index?30:el.dataset.rank?battleSizes[el.dataset.rank]/2+2:17
-  boxes.push([sx-r,sy-r,sx+r,sy+r])
-  labels.push({i,x,y,sx,sy,r,name,label,faded})
+  const target=lng*scale,originalY=-latitude*scale
+  let x=target,y=originalY
+  function crowded(){
+   return pins.some(p=>{
+    const gap=Math.max(phone?44:0,r+p.r+4)
+    return Math.abs(p.y-y)<gap&&delta(p.x-x)**2+(p.y-y)**2<gap*gap
+   })
+  }
+  // Limit leader lengths at overview scale. Zooming reveals co-located events.
+  let attempt=0
+  while(crowded()&&attempt<(scale<12?8:40)){
+   const radius=(phone?46:40)*(1+Math.floor(attempt/8))
+   const angle=attempt*Math.PI/4
+   x=target+Math.cos(angle)*radius;y=originalY+Math.sin(angle)*radius
+   attempt++
+  }
+  el.hidden=crowded()||(phone&&scale<12&&attempt>0&&pins.some(p=>Math.abs(p.y-originalY)<24&&Math.abs(delta(p.x-target))<24))
+  if(el.hidden)continue
+  pins.push({i,el,label,name,lng,latitude,faded,x,y,r,dx:x-target,dy:y-originalY})
  }
- // Reserve space across the date line, including for adjacent offscreen events.
- const reserved=labels.map(({x,y,r})=>[x,y,r,r])
- for(const {i,x,y,sx,sy,name,label,faded} of labels){
-  const active=i===index
-  if(!layers[1].checked||(!active&&faded)){label.hidden=true;continue}
-  const a=name.length*(active?15:13)+18
-  const choices=active?[[0,48],[0,-48],[a/2+34,0],[-a/2-34,0]]:
-   [[0,36],[0,-36],[a/2+21,0],[-a/2-21,0]]
-  const gap=2
-  const loc=choices.find(([dx,dy])=>!reserved.some(([u,v,rx,ry])=>
-   Math.abs(delta(x+dx-u))<rx+a/2+gap&&Math.abs(y+dy-v)<ry+15+gap))
-  if(!loc&&!active){label.hidden=true;continue}
-  const [dx,dy]=loc||choices[0]
-  const padding=mobile()&&scale<7?8:0
-  reserved.push([x+dx,y+dy,a/2+padding,15+padding])
-  label.hidden=sx<0||sx>available||sy<0||sy>h
-  if(label.hidden)continue
-  eventNames.add(name)
-  boxes.push([sx+dx-a/2,sy+dy-15,sx+dx+a/2,sy+dy+15])
-  label.style.cssText='transform:translate(-50%,-50%);left:calc(50% + '+dx+'px);top:calc(50% + '+dy+'px)'
+ const reserved=pins.map(p=>[p.x,p.y,p.r,p.r])
+ for(const p of pins){
+  const active=p.i===index
+  if(!layers[1].checked||p.faded&&!active){p.label.hidden=true;continue}
+  const half=Math.ceil(p.name.length*(active?16:13)/2)+11
+  const v=p.r+19,u=half+p.r+6
+  const choices=[[0,v],[0,-v],[u,0],[-u,0],[half,-v],[-half,-v],[half,v],[-half,v]]
+  const free=choices.filter(([dx,dy])=>!reserved.some(([x,y,w,h])=>
+   Math.abs(p.y+dy-y)<h+18&&Math.abs(delta(p.x+dx-x))<w+half+3))
+  if(!free.length&&!active){p.label.hidden=true;continue}
+  p.half=half
+  p.choices=active?(free.length?free:choices):free.slice(0,1)
+  const [a,b]=p.choices[0]
+  reserved.push([p.x+a,p.y+b,half,16])
  }
+ return pins
+}
+function drawFleetPins(c,boxes,eventNames){
+ const key=[scale,mobile(),focusRoute,layers[1].checked,index].join('/')
+ if(fleetLayout?.key!==key)fleetLayout={key,pins:layoutFleet()}
+ let activeLabel
+ for(const p of fleetLayout.pins){
+  const [px,py]=project(p.lng,p.latitude)
+  const x=px+p.dx,y=py+p.dy
+  const outside=x< -p.r||x>available+p.r||y< -p.r||y>h+p.r
+  if(outside!==p.outside){p.el.hidden=outside;p.outside=outside}
+  if(outside)continue
+  if(p.dx||p.dy){
+   c.strokeStyle='#fae9c3';c.lineWidth=1;c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.stroke()
+  }
+  p.el.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)'
+  boxes.push([x-p.r,y-p.r,x+p.r,y+p.r])
+  if(!p.choices)continue
+  const pos=x>=0&&x<=available&&y>=0&&y<=h&&p.choices.find(([a,b])=>safeLabel(x+a,y+b,p.half))
+  if(!pos){p.label.hidden=true;continue}
+  const [a,b]=pos
+  const box=[x+a-p.half,y+b-16,x+a+p.half,y+b+16]
+  if(activeLabel&&overlaps(box,activeLabel)){p.label.hidden=true;continue}
+  if(p.i===index)activeLabel=box
+  if(p.pos!==pos){
+   p.label.style.cssText='transform:translate(-50%,-50%);left:calc(50% + '+a+'px);top:calc(50% + '+b+'px)'
+   p.pos=pos
+  }
+  p.label.hidden=false
+  eventNames.add(p.name)
+  boxes.push(box)
+ }
+}
+let lastFlight=-Infinity,destination
+function interruptFlight(){
+ cancelAnimationFrame(anim)
+ destination=null
 }
 function move(x,y,s,smooth=true){
  cancelPan()
- cancelAnimationFrame(anim)
- let start=performance.now(),a=lon,b=lat,d=scale||s
- function tick(t){let k=smooth?d3.easeCubicInOut(Math.min(1,Math.max(0,(t-start)/520))):1
- lon=wrap(a+wrap(x-a)*k);lat=b+(y-b)*k;scale=d+(s-d)*k;draw();if(k<1)anim=requestAnimationFrame(tick)}
+ interruptFlight()
+ s=Math.max(minScale(),s)
+ destination={x,y,s}
+ const start=performance.now(),a=lon,b=lat,d=scale||s,dx=wrap(x-a)
+ const distance=Math.hypot(dx,y-b)
+ const spans=distance*d/Math.max(1,Math.min(h,available))
+ const rapid=start-lastFlight<240
+ lastFlight=smooth?start:-Infinity
+ const duration=!smooth||reduceMotion.matches||distance<.001&&Math.abs(d-s)<.01?0:
+  rapid?240:Math.min(820,280+spans*180+Math.abs(Math.log(s/d))*60)
+ // Keep nearby pans at the current zoom and take the short route over the date line.
+ const overview=rapid||spans<.6?Math.min(d,s):Math.max(minScale(),Math.min(d,s)/(1+(spans-.6)*.52))
+ const dip=Math.max(0,Math.log(Math.min(d,s)/overview))
+ function tick(t){
+  const k=duration?d3.easeCubicInOut(Math.min(1,Math.max(0,(t-start)/duration))):1
+  lon=wrap(a+dx*k);lat=b+(y-b)*k
+  scale=k===1?s:d*Math.exp(Math.log(s/d)*k-4*k*(1-k)*dip)
+  draw()
+  if(k<1)anim=requestAnimationFrame(tick)
+  else destination=null
+ }
  tick(start)
 }
 function fit(smooth=true){
@@ -256,49 +329,10 @@ function shipRow(i){
   const on=team.has(i)
   return `<button data-ship="${i}" style="--ship:${colors[i]}" aria-pressed="${on}" onclick="toggleShip(${i})" ${on&&team.size===1?'disabled':''}>${label}<i>${on?'✓':'＋'}</i></button>`
  }
- return `<button data-ship="${i}" class="${selected===i?'active':''}" onclick="choose(${i})">${label}<svg viewBox="0 0 300 90" aria-hidden="true"><title>${type}舰影示意</title>${hull(type)}</svg></button>`
-}
-function list(){
- const root=$('#list')
- if(root.dataset.tree)openGroups.set(root.dataset.tree,new Set([...root.querySelectorAll('details[open]')].map(d=>d.dataset.group)))
- delete root.dataset.tree
- directory()
- if(mode===1)return battleList()
- const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\s-]/g,'')
- const query=normalize($('#query').value)
- const ids=fleet.map((_,i)=>i)
- if(query){
-  root.innerHTML=ids.filter(i=>normalize(fleet[i].slice(0,4).join(' ')).includes(query)).map(shipRow).join('')||'未找到匹配的军舰'
-  return
- }
- root.dataset.tree=String(mode)
- const opened=openGroups.get(root.dataset.tree)
- function group(key,title,ships,content){
-  const count=mode===2?ships.filter(i=>team.has(i)).length+' / '+ships.length:ships.length+' 艘'
-  return `<details data-group="${key}" ${opened?.has(key)?'open':''}><summary>${title}<small>${count}</small></summary>${content}</details>`
- }
- function by(field,ships){
-  const groups=new Map()
-  for(const id of ships){
-   const key=catalog[id][field]
-   if(!groups.has(key))groups.set(key,[])
-   groups.get(key).push(id)
-  }
-  return groups
- }
- let html=''
- for(const [country,ships] of by('country',ids)){
-  const flag={USA:'us',Japan:'jp'}[country]
-  const title=(flag?'<i class="'+flag+'"></i>':'')+catalog[ships[0]].navy
-  let types=''
-  for(const [type,members] of by('type',ships)){
-   types+=group(country+'-'+type,type,members,members.map(shipRow).join(''))
-  }
-  html+=group(country,title,ships,types)
- }
- root.innerHTML=html
+ return `<button data-ship="${i}" class="${selected===i?'active':''}" onclick="choose(${i})">${label}<svg viewBox="0 0 300 90" aria-hidden="true"><title>${type}舰影示意</title><use href="#hull${hullTypes.indexOf(type)}"></use></svg></button>`
 }
 function details(profile=false){
+ profileOpen=profile
  const currentPhoto=card.querySelector('figure.ship-photo')
  let [name,en,id,type,years,info,log]=fleet[selected],[key,date,story]=log[index],p=place(index)
  let others=fleet.map((f,i)=>i!==selected&&f[6].some(row=>row[0]===key)?`<button onclick="choose(${i},'${key}')">${f[0]}</button>`:'').join('')
@@ -323,6 +357,8 @@ function render(profile=false){
  $('footer small').textContent=['生涯时间轴','按日期排列','共同战役显示舰数'][mode]
  if(mode)$('#ship').textContent=mode===1?'战役时间轴':'对比 · '+team.size+' 艘'
  $('#count').textContent=(index+1)+' / '+events().length
+ $('#count').setAttribute('aria-label','查看完整时间轴，当前第 '+(index+1)+' 项，共 '+events().length+' 项')
+ fleetLayout=null
  if(mode===1)battleMap.render()
  else $('#pins').innerHTML=events().map((e,i)=>{
  let p=place(i),kind=p[3]==='战役'?0:['沉没','退役','拆解'].includes(p[3])?2:1
@@ -339,7 +375,7 @@ function choose(i,key){
  stop();setMode(0);selected=i;index=key?events().findIndex(e=>e[0]===key):0
  $('aside').classList.remove('open');render(!key);if(key)center();else fit()
 }
-function center(){let [x,y]=place(index);move(x,y,Math.max(scale,Math.min(available/88,11),mode===1?battleMap.focusScale():0))}
+function center(){let [x,y]=place(index);move(x,y,Math.max(destination?.s??scale,Math.min(available/88,11),mode===1?battleMap.focusScale():0))}
 function go(i){stop();if(mode===1&&mobile()&&!sheetLevel)snap(1,false);index=(i+events().length)%events().length;render();center()}
 function closeCard(){if(mobile())return snap(0);stop();card.hidden=true;resize();draw()}
 $('#prev').onclick=()=>go(index-1)
@@ -352,17 +388,17 @@ $('#panel').onchange=draw
 document.addEventListener('click',e=>{if(!e.target.closest('#layers,#panel'))$('#panel').hidden=true})
 function zoom(f,x=available/2,y=project(lon,lat)[1]){
  cancelPan()
- cancelAnimationFrame(anim)
+ interruptFlight()
  let s=Math.max(minScale(),Math.min(480,scale*f))
  lon=wrap(lon+(x-available/2)*(1/scale-1/s));lat-=(y-anchorY())*(1/scale-1/s);scale=s;scheduleDraw()
 }
 canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)}
 let touches=new Map()
-canvas.onpointerdown=e=>{if(mobile())return;canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)}
+canvas.onpointerdown=e=>{if(mobile())return;interruptFlight();canvas.setPointerCapture(e.pointerId);touches.set(e.pointerId,e)}
 canvas.onlostpointercapture=e=>touches.delete(e.pointerId)
 canvas.onpointermove=e=>{
  let old=touches.get(e.pointerId);if(!old)return
- cancelAnimationFrame(anim)
+ interruptFlight()
  let other=[...touches.values()].find(p=>p!==old)
  if(other){let dist=p=>Math.hypot(other.clientX-p.clientX,other.clientY-p.clientY);zoom(dist(e)/Math.max(1,dist(old)),(other.offsetX+e.offsetX)/2,(other.offsetY+e.offsetY)/2)}
  else{lon=wrap(lon-(e.clientX-old.clientX)/scale);lat+=(e.clientY-old.clientY)/scale;scheduleDraw()}
@@ -381,6 +417,4 @@ function openMapLink(){
  const event=fleet[id][6].find(([key])=>encodeURIComponent(key)===code)
  choose(id,event?.[0])
 }
-battleMap.init();initExplore();initMobile();render();home()
-window.addEventListener('hashchange',openMapLink)
-openMapLink()
+startAtlas()

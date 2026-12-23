@@ -3,6 +3,9 @@ const {profile:p,rows,sisters}=ship
 const photos=p.photos||[],battles=rows.filter(row=>row.battle)
 const viewer=document.querySelector('dialog')
 const mapLink='index.html#vessel-'+ship.id
+if(new URLSearchParams(location.search).get('from')==='map'){
+ document.querySelector('.back').href='index.html#resume'
+}
 const missing='<p>资料暂未收录。</p>'
 let current=0
 if(photos[p.cover]){

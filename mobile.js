@@ -446,7 +446,7 @@ function setupMap(){
    g.edge=false
    old[0]=g.x;old[1]=g.y
   }
-  cancelAnimationFrame(anim);freeView()
+  interruptFlight();freeView()
   const other=[...fingers.values()].find(p=>p!==old)
   if(other){
    const [ox,oy]=other
