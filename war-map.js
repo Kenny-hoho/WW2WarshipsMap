@@ -32,8 +32,6 @@ const warMap=(()=>{
  let clock=null,speed=1,follow=true,position=0
  const playing=()=>clock!==null
  function init(){
-  $('#readout').insertAdjacentHTML('beforeend','<time class="warDate" aria-label="演进日期"></time>')
-  main.insertAdjacentHTML('afterbegin','<time class="warDate" aria-label="演进日期"></time>')
   $('#list').insertAdjacentHTML('beforebegin',`<div id="warOptions" hidden>
    <select id="warChapter" aria-label="跳转至战争阶段">${chapters.map(([d,name],i)=>`<option value="${i}">${d}　${name}</option>`).join('')}</select>
    <select id="warScope" aria-label="播放内容"><option value="all">全部事件</option><option value="major">主要战役</option><option value="battle">全部战役</option><option value="loss">战时沉舰</option></select>
@@ -133,7 +131,7 @@ const warMap=(()=>{
  function update(){
   const [,date,,r]=grouped[index]
   elapsed=0
-  showDate(r.time)
+  mapDate.show(r.time)
   position=rows.indexOf(grouped[index])
   $('#ship').textContent=date
   $('footer small').textContent=chapters[r.chapter][1]
@@ -150,13 +148,6 @@ const warMap=(()=>{
  // Measure progress in 1× milliseconds so pausing and changing speed preserve the day.
  let elapsed=0,started=0
  const day=86400000
- function showDate(time){
-  const iso=new Date(time).toISOString().slice(0,10)
-  for(const el of document.querySelectorAll('.warDate')){
-   el.dateTime=iso
-   el.textContent=iso.replaceAll('-','.')
-  }
- }
  function pause(){
   if(!playing())return
   elapsed+=(performance.now()-started)*speed
@@ -174,7 +165,7 @@ const warMap=(()=>{
    const progress=elapsed+(performance.now()-started)*speed
    if(progress<hold+travel){
     const n=travel?Math.max(0,Math.floor((progress-hold)*days/travel)):0
-    showDate(current+n*day)
+    mapDate.show(current+n*day)
     const next=hold+(days?(n+1)*travel/days:0)
     clock=setTimeout(step,Math.max(16,(next-progress)/speed))
     return

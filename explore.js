@@ -214,6 +214,33 @@ function drawRoutes(c){
  }
  c.restore()
 }
+// Both playback modes share the map date. Use UTC days to avoid local time shifts.
+const mapDate=(()=>{
+ const day=86400000
+ let displays,lastDay
+ function init(){
+  const stamp='<time class="warDate" aria-label="地图日期"></time>'
+  $('#readout').insertAdjacentHTML('beforeend',stamp)
+  main.insertAdjacentHTML('afterbegin',stamp)
+  displays=document.querySelectorAll('.warDate')
+ }
+ function show(time){
+  const current=Math.floor(time/day)
+  if(current===lastDay)return
+  lastDay=current
+  const iso=new Date(current*day).toISOString().slice(0,10)
+  for(const el of displays){
+   el.dateTime=iso
+   el.textContent=iso.replaceAll('-','.')
+  }
+ }
+ const dates=fleet.map(ship=>ship[6].map(([,date])=>Date.parse(date.replaceAll('.','-'))))
+ function career(fraction=0){
+  const log=dates[selected],from=log[index],to=log[index+1]??from
+  show(from+(to-from)*fraction)
+ }
+ return {init,show,career}
+})()
 let playbackSpeed=1,following=true
 function playbackUI(){
  if(mode===4)return
@@ -266,6 +293,7 @@ function sail(now){
   startTime=now;elapsed=progress=0;draw()
  }
  if(progress>0){
+  mapDate.career(progress)
   if(!mobile()||following){interruptFlight();followBoat()}
   draw()
  }

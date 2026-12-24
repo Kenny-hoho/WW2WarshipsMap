@@ -177,6 +177,7 @@ function startAtlas(){
  battleMap.init()
  setupExploration()
  wreckMap.init()
+ mapDate.init()
  warMap.init()
  initExplore()
  initMobile()

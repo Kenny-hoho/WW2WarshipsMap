@@ -121,7 +121,7 @@ function resize(){
  w=side&&sheetLevel===1?tray.offsetLeft:main.clientWidth
  h=phone?(side&&sheetLevel!==0?main.clientHeight:sheetMapHeight||Math.max(120,tray.offsetTop)):$('footer').offsetTop
  available=w-(card.hidden||mobile()?0:card.offsetWidth+25)
- if(mode===4)main.style.setProperty('--war-center',available/2+'px')
+ if(!mode||mode===4)main.style.setProperty('--war-center',available/2+'px')
  if(mobile()){main.style.setProperty("--map-height",h+"px");main.style.setProperty("--map-width",w+"px")}
  updateGuards()
  let r=Math.min(devicePixelRatio,2)
@@ -358,6 +358,7 @@ function render(profile=false){
  else{rememberShip();details(profile)}
  list()
  $('#play').hidden=!!mode&&mode!==4
+ if(!mode)mapDate.career()
  if(mode===4)warMap.update()
  else{
   $('footer small').textContent=['生涯时间轴','按日期排列','共同战役显示舰数','按沉没日期排列'][mode]
@@ -396,7 +397,7 @@ function choose(i,key){
 }
 function center(){if(!events().length)return;let [x,y]=place(index);move(x,y,Math.max(destination?.s??scale,Math.min(available/88,11),mode===1?battleMap.focusScale():0))}
 function go(i){warMap.pause();if(!events().length)return;stopYears();stop();if((mode===1||mode>=3)&&mobile()&&!sheetLevel)snap(1,false);index=(i+events().length)%events().length;render();center()}
-function closeCard(){warMap.pause();if(mobile())return snap(0);stop();card.hidden=true;resize();draw()}
+function closeCard(){warMap.pause();if(mobile())return snap(0);stop();if(!mode)mapDate.career();card.hidden=true;resize();draw()}
 $('#prev').onclick=()=>go(index-1)
 $('#next').onclick=()=>go(index+1)
 $('#query').oninput=()=>mode===3?wreckMap.refresh():list()

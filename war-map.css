@@ -73,11 +73,11 @@ body[data-mode="4"] #legend i:nth-child(2){color:#8fc9df}
 }
 
 .warDate{display:none;font:600 17px/1 Georgia,serif;font-variant-numeric:tabular-nums;color:#f6ce8e;letter-spacing:1px;white-space:nowrap;pointer-events:none}
-body[data-mode="4"] main>.warDate{display:block;position:absolute;z-index:1;left:var(--war-center,50%);transform:translateX(-50%);top:14px;border:1px solid #e6c18255;border-radius:5px;background:#091b29ed;padding:10px 16px}
+body:is([data-mode="0"],[data-mode="4"]) main>.warDate{display:block;position:absolute;z-index:1;left:var(--war-center,50%);transform:translateX(-50%);top:14px;border:1px solid #e6c18255;border-radius:5px;background:#091b29ed;padding:10px 16px}
 @media(max-width:740px) and (orientation:portrait){
- body[data-mode="4"] main>.warDate,body[data-mode="4"] #coords{display:none}
- body[data-mode="4"] #readout .warDate{display:block;font-size:15px;padding-inline:6px}
+ body:is([data-mode="0"],[data-mode="4"]) main>.warDate,body:is([data-mode="0"],[data-mode="4"]) #coords{display:none}
+ body:is([data-mode="0"],[data-mode="4"]) #readout .warDate{display:block;font-size:15px;padding-inline:6px}
 }
 @media(orientation:landscape) and (max-height:550px){
- body[data-mode="4"] main>.warDate{font-size:14px;padding:8px 10px;top:9px}
+ body:is([data-mode="0"],[data-mode="4"]) main>.warDate{font-size:14px;padding:8px 10px;top:9px}
 }
