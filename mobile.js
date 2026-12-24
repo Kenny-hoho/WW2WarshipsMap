@@ -12,12 +12,12 @@ function resetSheetMotion(){
  sheetFrame=sheetMapHeight=0
  tray.classList.remove('moving')
  for(const key of ['height','width','--reveal'])tray.style.removeProperty(key)
- main.style.removeProperty('--map-shift')
+ for(const key of ['--map-shift','--rail-height','--rail-width','--rail-alpha'])main.style.removeProperty(key)
 }
 function sheetMetrics(){
  const full=main.clientHeight,side=sideView()
  const half=innerHeight<=700&&innerWidth<=740?full*.5:Math.min(full*.47,455)
- return {full,side,half,minimum:70+parseFloat(getComputedStyle(tray).paddingBottom)}
+ return {full,side,half,span:main.clientWidth,minimum:70+parseFloat(getComputedStyle(tray).paddingBottom)}
 }
 function showSheet(height,reveal,width){
  tray.style.height=height+'px'
@@ -39,7 +39,23 @@ function positionSheet(height,metrics,reveal,width){
   resize();draw()
  }
  showSheet(height,reveal??(height-half)/(full-half),width)
- if(!side)main.style.setProperty('--map-shift',(Math.max(120,full-height)-sheetMapHeight)/2+'px')
+ // Track the visible map, even when the backing canvas keeps its cached height.
+ const room=full-height
+ let space=room
+ if(side){
+  // Clear the drawer horizontally before extending the rail to full height.
+  const turn=(full-metrics.minimum)*.6
+  const shift=Math.min(1,Math.max(0,(height-metrics.minimum)/Math.max(1,full-metrics.minimum-turn)))
+  const right=metrics.span-width*shift
+  main.style.setProperty('--rail-width',right+'px')
+  const railHeight=room>=turn?room:full-(full-turn)*room/turn
+  space=Math.min(right,railHeight)
+  main.style.setProperty('--rail-height',railHeight+'px')
+ }else{
+  main.style.setProperty('--map-shift',(Math.max(120,room)-sheetMapHeight)/2+'px')
+  main.style.setProperty('--rail-height',room+'px')
+ }
+ main.style.setProperty('--rail-alpha',Math.min(1,Math.max(0,(space-148)/32)))
 }
 function snap(level,paint=true){
  const from=tray.getBoundingClientRect()
@@ -138,10 +154,6 @@ let zoomRange
 function setupZoomRail(){
  const controls=$('#controls')
  const [plus,minus,locate,fitAll,ruler]=controls.children
- // Recompute label exclusions when the rail follows the bottom sheet.
- controls.addEventListener('transitionend',e=>{
-  if(mobile()&&e.propertyName==='top'){updateGuards();scheduleDraw()}
- })
  const rail=document.createElement('div')
  rail.id='zoomRail'
  rail.innerHTML='<input type="range" aria-label="地图缩放" aria-orientation="vertical" min="0" max="1000" step="1">'

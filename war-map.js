@@ -32,12 +32,14 @@ const warMap=(()=>{
  let clock=null,speed=1,follow=true,position=0
  const playing=()=>clock!==null
  function init(){
+  $('#readout').insertAdjacentHTML('beforeend','<time class="warDate" aria-label="演进日期"></time>')
+  main.insertAdjacentHTML('afterbegin','<time class="warDate" aria-label="演进日期"></time>')
   $('#list').insertAdjacentHTML('beforebegin',`<div id="warOptions" hidden>
    <select id="warChapter" aria-label="跳转至战争阶段">${chapters.map(([d,name],i)=>`<option value="${i}">${d}　${name}</option>`).join('')}</select>
    <select id="warScope" aria-label="播放内容"><option value="all">全部事件</option><option value="major">主要战役</option><option value="battle">全部战役</option><option value="loss">战时沉舰</option></select>
    <select id="warTrail" aria-label="地图保留范围"><option value="90">近 90 天</option><option value="30">近 30 天</option><option value="all">累计显示</option><option value="one">当前事件</option></select>
    <div id="warTotals"></div>
-   <small>累计统计本站战时记录。播放按事件推进，搜索仅筛选目录。</small>
+   <small>累计统计本站战时记录。顶部日期在事件间推进，长间隔加速。搜索仅筛选目录。</small>
   </div>`)
   $('#ship').insertAdjacentHTML('afterend','<button id="warSpeed" title="切换播放速度">1×</button><button id="warFollow" title="镜头跟随">跟随</button>')
   $('footer small').insertAdjacentHTML('afterend','<input id="warSeek" type="range" min="0" step="1" aria-label="拖动浏览战争进程">')
@@ -51,7 +53,13 @@ const warMap=(()=>{
   }
   $('#warScope').onchange=()=>{pause();build(true)}
   $('#warTrail').onchange=()=>{battleMap.render();draw()}
-  $('#warSpeed').onclick=()=>{speed=speed===4?1:speed*2;if(playing())schedule();controls()}
+  $('#warSpeed').onclick=()=>{
+   const resume=playing()
+   pause()
+   speed=speed===4?1:speed*2
+   if(resume)schedule()
+   controls()
+  }
   $('#warFollow').onclick=()=>{follow=!follow;if(follow)center();else interruptFlight();controls()}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
   window.addEventListener('pagehide',pause)
@@ -124,6 +132,8 @@ const warMap=(()=>{
  }
  function update(){
   const [,date,,r]=grouped[index]
+  elapsed=0
+  showDate(r.time)
   position=rows.indexOf(grouped[index])
   $('#ship').textContent=date
   $('footer small').textContent=chapters[r.chapter][1]
@@ -137,23 +147,48 @@ const warMap=(()=>{
   $('#warTotals').innerHTML='<time>'+date+'</time>累计战役 <b>'+s.battles+'</b> 场　沉舰 <b>'+(s.USA+s.Japan)+'</b> 艘<br>美国 '+s.USA+' 艘　日本 '+s.Japan+' 艘'
   controls()
  }
+ // Measure progress in 1× milliseconds so pausing and changing speed preserve the day.
+ let elapsed=0,started=0
+ const day=86400000
+ function showDate(time){
+  const iso=new Date(time).toISOString().slice(0,10)
+  for(const el of document.querySelectorAll('.warDate')){
+   el.dateTime=iso
+   el.textContent=iso.replaceAll('-','.')
+  }
+ }
  function pause(){
   if(!playing())return
-  clearTimeout(clock);clock=null;controls()
+  elapsed+=(performance.now()-started)*speed
+  clearTimeout(clock);clock=null
+  controls()
  }
  function schedule(){
-  clearTimeout(clock)
-  clock=setTimeout(()=>{
+  const current=grouped[index][3].time
+  const days=(grouped[index+1][3].time-current)/day
+  const travel=days?Math.min(6000,Math.max(1200,days*120)):0
+  const hold=days?3000:4200
+  started=performance.now()
+  function step(){
    if(mode!==4||document.hidden||$('dialog[open]'))return pause()
+   const progress=elapsed+(performance.now()-started)*speed
+   if(progress<hold+travel){
+    const n=travel?Math.max(0,Math.floor((progress-hold)*days/travel)):0
+    showDate(current+n*day)
+    const next=hold+(days?(n+1)*travel/days:0)
+    clock=setTimeout(step,Math.max(16,(next-progress)/speed))
+    return
+   }
+   clock=null
    index++
-   if(index>=grouped.length-1)pause()
-   else schedule()
    const hidden=card.hidden
    render()
    if(hidden){card.hidden=true;resize()}
    if(follow)center()
    else draw()
-  },4200/speed)
+   if(index<grouped.length-1){schedule();controls()}
+  }
+  clock=setTimeout(step,0)
  }
  function play(){
   if(playing())return pause()

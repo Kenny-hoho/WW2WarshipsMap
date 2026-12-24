@@ -28,7 +28,14 @@
  .pin:after{content:'';position:absolute;inset:-7px;border-radius:50%}
  .pin.muted{opacity:.25}
  .pin:not(.sel) span{font-size:12px}
- #controls{--track:clamp(104px,calc(var(--map-height) - 80px),172px);top:max(8px,calc(var(--map-height) - var(--track) - 72px));right:10px;z-index:2;background:#102431f5;box-shadow:0 3px 12px #03131e38;transition:top .22s ease-out}
+ #controls{
+  --room:var(--rail-height,var(--map-height));
+  --track:clamp(84px,calc(var(--room) - 80px),172px);
+  top:max(8px,calc(var(--room) - var(--track) - 72px));bottom:auto;right:10px;z-index:2;
+  background:#102431f5;box-shadow:0 3px 12px #03131e38;opacity:var(--rail-alpha,1)
+ }
+ main:has(#tray[data-level="2"]:not(.moving)) #controls{visibility:hidden}
+ main:has(#tray.moving) #controls{pointer-events:none}
  #controls button{width:44px;height:44px;font-size:22px;border:0;border-top:1px solid #ffffff24}
  #controls button[hidden]{display:none}
  #zoomRail{height:var(--track);width:44px;position:relative;touch-action:none}
@@ -36,14 +43,12 @@
  #zoomRail input::-webkit-slider-thumb{-webkit-appearance:none;width:23px;height:23px;border-radius:50%;border:2px solid #ffedc3;background:#e9be79;box-shadow:0 1px 5px #06111d}
  #zoomRail input::-moz-range-thumb{width:19px;height:19px;border-radius:50%;border:2px solid #ffedc3;background:#e9be79;box-shadow:0 1px 5px #06111d}
  #zoomRail input:active::-webkit-slider-thumb{background:#ffe0a1;box-shadow:0 0 0 5px #e9be7938}
- #controls:has(input:active){transition:none}
  #panel{max-height:calc(100dvh - 62px);overflow:auto;overscroll-behavior:contain;min-width:min(238px,90vw)}
  #phoneTools{display:flex;gap:8px;padding-bottom:13px;margin-bottom:14px;border-bottom:1px solid #ffffff26}
  #phoneTools button{display:flex;flex:1;flex-direction:column;gap:4px;align-items:center;justify-content:center;min-height:62px;border:1px solid #ffffff24;border-radius:5px;background:#ffffff08;color:var(--gold);font:21px Arial}
  #phoneTools button:after{content:attr(title);font:13px "Microsoft YaHei",sans-serif;color:#f4efdf;white-space:nowrap}
  #phoneTools #ruler[aria-pressed=true]:after{content:"退出测距";color:inherit}
  #phoneTools #ruler[aria-pressed=true]{color:#102431;background:var(--gold)}
- @media(prefers-reduced-motion:reduce){#controls{transition:none}}
  #readout{left:58px;top:11px;height:33px;font-size:11px;gap:8px}
  #compass{width:46px}
  #distance{left:6px;right:56px;top:56px}
@@ -149,7 +154,7 @@
  header #modes{display:grid;grid-template-columns:repeat(3,1fr);max-width:510px;margin:auto;width:calc(100% - 100px)}
  #tray[data-level="1"]{width:clamp(310px,41vw,410px);height:100%;left:auto;border-radius:0}
  #tray[data-level="0"]{left:auto;width:min(100%,380px);border-radius:15px 0 0}
- #tray[data-level="2"]{width:100%}
+ #tray[data-level="2"]{width:100%;left:auto}
  #tray article{left:0;bottom:auto}
  #tray article figure{height:calc(30vh * var(--reveal))}
  #tray article .content h2{font-size:20px}
@@ -162,7 +167,8 @@
  #tray nav button:before{top:25px}
  #tray nav i{margin:3px auto}
  #tray article figure img{height:30vh}
- #controls{left:calc(var(--map-width) - 52px);right:auto}
+ #controls{left:calc(var(--rail-width,var(--map-width)) - 52px);right:auto}
+ main:has(#tray[data-level="0"]:not(.moving)) #controls{--room:calc(100dvh - var(--top) - 70px - env(safe-area-inset-bottom))}
  #readout{left:10px;top:auto;bottom:8px}
  #compass{width:45px;left:6px;top:8px}
  #pins{width:var(--map-width)}

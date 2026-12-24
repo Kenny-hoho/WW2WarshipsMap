@@ -121,6 +121,7 @@ function resize(){
  w=side&&sheetLevel===1?tray.offsetLeft:main.clientWidth
  h=phone?(side&&sheetLevel!==0?main.clientHeight:sheetMapHeight||Math.max(120,tray.offsetTop)):$('footer').offsetTop
  available=w-(card.hidden||mobile()?0:card.offsetWidth+25)
+ if(mode===4)main.style.setProperty('--war-center',available/2+'px')
  if(mobile()){main.style.setProperty("--map-height",h+"px");main.style.setProperty("--map-width",w+"px")}
  updateGuards()
  let r=Math.min(devicePixelRatio,2)
@@ -172,7 +173,7 @@ function draw(){
 let fleetLayout,viewportGuards=[]
 function updateGuards(){
  const base=main.getBoundingClientRect()
- viewportGuards=['#controls','#readout','#compass','#legend','#distance'].map(selector=>{
+ viewportGuards=['main>.warDate','#controls','#readout','#compass','#legend','#distance'].map(selector=>{
   const r=$(selector).getBoundingClientRect()
   return r.width&&r.height?[r.left-base.left-4,r.top-base.top-4,r.right-base.left+4,r.bottom-base.top+4]:null
  }).filter(Boolean)
