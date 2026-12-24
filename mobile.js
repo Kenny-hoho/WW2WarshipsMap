@@ -254,7 +254,7 @@ function setupDirectorySwipe(){
  let start
  panel.addEventListener('pointerdown',e=>{
   if(start)endSlide()
-  start=mobile()&&panel.classList.contains('open')&&e.pointerType==='touch'&&e.isPrimary
+  start=!e.target.closest('input[type=range]')&&mobile()&&panel.classList.contains('open')&&e.pointerType==='touch'&&e.isPrimary
    ?{id:e.pointerId,x:e.clientX,y:e.clientY}:null
  })
  panel.addEventListener('pointermove',e=>{
@@ -459,7 +459,7 @@ function mapTap(g,x,y){
  }
  if(g.pin!==undefined){
   clearTimeout(lastTap?.action)
-  if(mode===1||mode===3){battleMap.activate(g.pin);lastTap=null;return}
+  if(mode===1||mode>=3){battleMap.activate(g.pin);lastTap=null;return}
   if(!sheetLevel)snap(1,false)
   go(g.pin);lastTap=null;return
  }

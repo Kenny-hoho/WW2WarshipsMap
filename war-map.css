@@ -1,0 +1,73 @@
+/* Keep the atlas shell and compact the fifth tab only where space is tight. */
+@media(min-width:741px) and (max-width:1380px){
+ header #modes{gap:0;margin-left:1vw}
+ header #modes button{padding-inline:10px;white-space:nowrap}
+}
+@media(min-width:741px) and (max-width:930px){
+ header #modes button{padding-inline:6px;font-size:13px}
+ header>h1{font-size:19px;letter-spacing:1px}
+ header #layers,header #help{padding-inline:5px}
+}
+#warOptions:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:-8px 0 15px}
+#warOptions select{min-width:0;height:39px;padding:0 5px;font:13px "Microsoft YaHei",sans-serif;border-radius:5px;border:1px solid #ffffff29;background:#0b1e2c;color:#ece7da}
+#warOptions #warChapter,#warOptions small,#warTotals{grid-column:1/-1}
+#warOptions #warChapter{color:var(--gold)}
+#warTotals{border-top:1px solid #ffffff20;padding-top:7px;font-size:13px;line-height:1.8;color:#c0d0d7}
+#warTotals b{color:var(--gold)}
+#warOptions small{line-height:1.6;margin:0}
+body[data-mode="4"] #list button{padding:10px 12px}
+body[data-mode="4"] #list small{margin:0 0 6px;font:12px "Microsoft YaHei",sans-serif}
+body[data-mode="4"] #list b{font-size:14px}
+body[data-mode="4"] article .battleResult b{display:block;margin-bottom:4px}
+body[data-mode="4"] article small{color:#66747a}
+body[data-mode="4"] nav button{max-width:155px;overflow:hidden;text-overflow:ellipsis}
+body[data-mode="4"] #pins .pin.warLoss:not(.sel){background:#305875;border-color:#c4ddea}
+body[data-mode="4"] #pins .pin.shown:not(.sel){opacity:.75}
+body[data-mode="4"] #pins .pin.sel:before{content:'';position:absolute;inset:-7px;border:2px solid #ffda8c;border-radius:50%;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ body[data-mode="4"] #pins .pin.sel:before{animation:warPulse 1.65s ease-out 2}
+ @keyframes warPulse{to{transform:scale(1.85);opacity:0}}
+}
+#warSpeed,#warFollow,#warSeek{display:none}
+body[data-mode="4"] :is(#warSpeed,#warFollow){display:block;font:14px "Microsoft YaHei",sans-serif;width:40px;color:#b7cbd4;border-radius:5px}
+body[data-mode="4"] #warFollow[aria-pressed=true]{background:#edca891a;color:var(--gold)}
+body[data-mode="4"] #ship{font:17px Georgia;color:var(--gold);white-space:nowrap}
+body[data-mode="4"] #warSeek{display:block;flex:1;max-width:500px;accent-color:var(--gold);cursor:pointer}
+body[data-mode="4"] footer section div{flex:0}
+body[data-mode="4"] footer section{gap:8px}
+body[data-mode="4"] #legend i:nth-child(1){color:#e79479}
+body[data-mode="4"] #legend i:nth-child(2){color:#8fc9df}
+@media(max-width:1000px){
+ body[data-mode="4"] footer small{display:none}
+}
+@media(max-width:740px),(pointer:coarse) and (orientation:landscape) and (max-height:550px) and (max-width:1100px){
+ header #modes{grid-template-columns:repeat(5,1fr);margin:0 auto}
+ header #modes button{font-size:clamp(11px,3.18vw,15px);padding-inline:0}
+ body[data-mode="4"] #warSeek{display:none}
+ body[data-mode="4"] #tray footer section div{flex:1}
+ body[data-mode="4"] #tray footer section{gap:2px}
+ body[data-mode="4"] #tray #ship{font:15px Georgia;margin-inline:3px}
+ body[data-mode="4"] #tray :is(#warSpeed,#warFollow){height:37px;width:36px;font-size:13px}
+ body[data-mode="4"] #tray nav button{max-width:none}
+ #warOptions select{height:42px}
+}
+@media(max-width:359px){
+ header #menu,header #layers{width:38px}
+ body[data-mode="4"] #tray footer{padding-inline:4px}
+ body[data-mode="4"] #tray footer section{gap:0}
+ body[data-mode="4"] #tray #ship{font-size:13px}
+ body[data-mode="4"] #tray :is(#prev,#next){width:28px}
+}
+
+.warStage{font-size:12px;color:#77623d}
+#warMobileSeek,#warTotals time{display:none}
+@media(max-width:740px),(pointer:coarse) and (orientation:landscape) and (max-height:550px) and (max-width:1100px){
+ #warMobileSeek{display:block;grid-column:1/-1;accent-color:var(--gold);height:32px;touch-action:pan-y;margin:0}
+ #warTotals time{display:block;font:15px Georgia;color:var(--gold);margin-bottom:5px}
+ body[data-mode="4"] #tray footer section{gap:1px}
+ body[data-mode="4"] #tray #ship{font-size:14px}
+ @container (max-width:330px){
+  body[data-mode="4"] #tray :is(#prev,#next){width:27px}
+  body[data-mode="4"] #tray #ship{font-size:13px}
+ }
+}

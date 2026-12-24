@@ -7,6 +7,7 @@ function archiveLink(id){
 const shipsAt=i=>mode?grouped[i][2]:[selected]
 const namesAt=i=>shipsAt(i).map(id=>fleet[id][0]).join('、')
 function setMode(next){
+ warMap.pause()
  battleMap.switchLayers(mode,next)
  if(next!==mode){stopYears();shelf='all'}
  mode=next
@@ -17,6 +18,7 @@ function setMode(next){
  $('#panel input').disabled=mode===1
  $('#legend').innerHTML=mode===2?'数字为共同参战舰数 · 各色虚线为示意航线':mode===1?'⚔︎　标记大小表示战役等级 · 数字表示附近战役数':'<i>⚓︎</i>建造 / 驻泊　<i>⚔︎</i>战役　<i>◆</i>退役 / 沉没　<span>┄┄</span> 示意航线'
  wreckMap.sync()
+ warMap.sync()
 }
 function switchMode(next){
  if(next===mode)return
@@ -32,6 +34,7 @@ function switchMode(next){
  setMode(next);rebuild(key)
 }
 function rebuild(key,show=true){
+ if(mode===4)return warMap.build(show)
  if(mode===3)return wreckMap.build(key,show)
  const rows=new Map()
  for(const id of mode===1?fleet.keys():team){
@@ -84,6 +87,7 @@ function battleList(terms){
  $('#list').innerHTML=rows.join('')||'未找到匹配记录'
 }
 function modeDetails(){
+ if(mode===4)return warMap.details()
  if(mode===3)return wreckMap.details()
  const [key,date,ids]=grouped[index],p=places[key]
  card.hidden=false
@@ -212,6 +216,7 @@ function drawRoutes(c){
 }
 let playbackSpeed=1,following=true
 function playbackUI(){
+ if(mode===4)return
  if(!mobile())return
  $('#speed').textContent=playbackSpeed+'×'
  $('#follow').setAttribute('aria-pressed',following)
@@ -226,6 +231,7 @@ function changeSpeed(){
  playbackUI()
 }
 function freeView(){
+ if(mode===4)return warMap.free()
  if(mobile()&&following&&(timer||paused)){following=false;playbackUI()}
 }
 function toggleFollow(){
@@ -266,6 +272,7 @@ function sail(now){
  timer=requestAnimationFrame(sail)
 }
 function play(){
+ if(mode===4)return warMap.play()
  if(timer){
   cancelAnimationFrame(timer);timer=null;paused=true
   $('#play').textContent='▶';$('#play').title='继续播放';return

@@ -45,6 +45,7 @@ function addGroup(parent,key,title,ids,country=false){
 }
 function list(){
  updateLibrary()
+ if(mode===4)return warMap.listRows()
  if(mode===3)return wreckMap.listRows()
  directory()
  const root=$('#list')
@@ -90,10 +91,11 @@ function setupTimelinePicker(){
  document.body.append(dialog)
  const trigger=$('#count')
  trigger.onclick=()=>{
+  warMap.pause()
   if(timer)play()
   stopYears()
   hideTip()
-  const title=[fleet[selected][0]+' · 生涯时间轴','战役时间轴','多舰对比 · 时间轴','沉舰时间轴'][mode]
+  const title=[fleet[selected][0]+' · 生涯时间轴','战役时间轴','多舰对比 · 时间轴','沉舰时间轴','战争演进'][mode]
   const years=[...new Set(events().map(e=>e[1].slice(0,4)))]
   dialog.innerHTML='<section><strong id="pickerTitle">'+title+'</strong><select aria-label="跳转至年份">'+
    years.map(y=>'<option>'+y+'</option>').join('')+'</select><button aria-label="关闭" autofocus>×</button></section><div>'+
@@ -126,7 +128,7 @@ let profileOpen=false
 function saveView(){
  if(!events().length)return
  const [key,date]=events()[index]
- const state={...phaseSettings(),wreck:mode===3?wreckMap.settings():undefined,ship:catalog[selected].id,key,date,participants:shipsAt(index).map(i=>catalog[i].id),mode,team:[...team].map(i=>catalog[i].id),
+ const state={...phaseSettings(),war:warMap.settings(),wreck:mode===3?wreckMap.settings():undefined,ship:catalog[selected].id,key,date,participants:shipsAt(index).map(i=>catalog[i].id),mode,team:[...team].map(i=>catalog[i].id),
   lon:destination?.x??lon,lat:destination?.y??lat,scale:destination?.s??scale,
   sheetLevel,profileOpen,hidden:card.hidden,scroll:card.scrollTop,
   layers:battleMap.layerState(),density:battleMap.filter(),cluster:$('#combineBattles').checked}
@@ -141,12 +143,13 @@ function restoreView(){
   state=JSON.parse(returning&&sessionStorage.getItem(viewKey)||localStorage.getItem(viewKey))
  }catch{return false}
  const find=id=>catalog.findIndex(ship=>ship.id===id)
- if(!state||find(state.ship)<0||![0,1,2,3].includes(state.mode)||!Array.isArray(state.team)||
+ if(!state||find(state.ship)<0||![0,1,2,3,4].includes(state.mode)||!Array.isArray(state.team)||
   ![state.lon,state.lat,state.scale].every(Number.isFinite)||state.scale<=0||state.scale>480)return false
  const ids=state.team.map(find).filter(i=>i>=0)
  if(state.mode===2&&!ids.length)return false
  selected=find(state.ship)
  team=new Set(ids)
+ warMap.restore(state.war)
  setMode(state.mode)
  if(mode===3)wreckMap.restore(state.wreck)
  battleMap.restoreLayers(state.layers)
@@ -156,7 +159,7 @@ function restoreView(){
  if(mode)rebuild(state.key,false)
  const target=events().findIndex(([key,date],i)=>key===state.key&&date===state.date&&
   (mode!==2||shipsAt(i).some(id=>state.participants?.includes(catalog[id].id))))
- index=target>=0?target:Math.max(0,events().findIndex(([key])=>key===state.key))
+ if(mode!==4)index=target>=0?target:Math.max(0,events().findIndex(([key])=>key===state.key))
  if(mobile()&&[0,1,2].includes(state.sheetLevel)){
   tray.removeAttribute('data-level')
   snap(state.sheetLevel,false)
@@ -174,6 +177,7 @@ function startAtlas(){
  battleMap.init()
  setupExploration()
  wreckMap.init()
+ warMap.init()
  initExplore()
  initMobile()
  const direct=/^#(vessel-|ship-|cv6-)/.test(location.hash)&&performance.getEntriesByType('navigation')[0]?.type!=='reload'

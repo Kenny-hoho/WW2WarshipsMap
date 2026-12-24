@@ -108,7 +108,7 @@ function drawCoast(cx,cy){
  },140)
 }
 let selected=0,index=Math.max(0,fleet[0][6].findIndex(([key])=>key==='中')),lon=175,lat=15,scale,w,h,available,timer,anim,paused=false
-const events=()=>mode?grouped:fleet[selected][6],place=i=>mode===3?grouped[i][3].point:places[events()[i][0]],mobile=()=>phoneQuery.matches
+const events=()=>mode?grouped:fleet[selected][6],place=i=>mode>=3?grouped[i][3].point:places[events()[i][0]],mobile=()=>phoneQuery.matches
 const wrap=x=>((x+540)%360+360)%360-180
 const layers=[...document.querySelectorAll('#panel input')]
 const noise=document.createElement('canvas');noise.width=noise.height=200
@@ -159,11 +159,11 @@ function draw(){
  if(layers[2].checked){
  for(let i=-180;i<180;i+=step){let x=project(i,0)[0];c.moveTo(x,0);c.lineTo(x,h);c.fillText(Math.abs(i)+'°'+(i<0?'W':'E'),x+4,15)}
  for(let i=-90;i<=90;i+=step){let y=cy-i*scale;c.moveTo(0,y);c.lineTo(w,y);c.fillText(Math.abs(i)+'°'+(i<0?'S':'N'),5,y-4)}c.stroke()}
- if(layers[0].checked&&mode!==3&&mode!==1&&!(mode===2&&sharedOnly))drawRoutes(c)
+ if(layers[0].checked&&mode<3&&mode!==1&&!(mode===2&&sharedOnly))drawRoutes(c)
  else routePaths=[]
  drawTools(c)
  const boxes=viewportGuards.slice(),eventNames=new Set()
- if(mode===1||mode===3)battleMap.draw(boxes,eventNames)
+ if(mode===1||mode>=3)battleMap.draw(boxes,eventNames)
  else drawFleetPins(c,boxes,eventNames)
  if(layers[2].checked)boxes.push([0,0,w,18],[0,0,31,h])
  drawNames(c,boxes,eventNames)
@@ -301,7 +301,7 @@ function move(x,y,s,smooth=true){
 function fit(smooth=true){
  if(!events().length)return
  resize()
- let points=events().map((_,i)=>place(i))
+ let points=events().map((_,i)=>place(i)).filter((_,i)=>mode!==4||warMap.visible(i))
  if(mode===1&&(!yearStart||battleMap.filter()==='major')&&battleMap.filter()!=='all'){
   const major=points.filter((_,i)=>battleMap.rank(i)===1)
   if(major.length)points=major
@@ -316,7 +316,7 @@ function fit(smooth=true){
   if(xs[i]-xs[i-1]>360-(r-l)){l=xs[i];r=xs[i-1]+360}
  }
  const [b,t]=d3.extent(points,p=>p[1])
- const pad=(mode===1||mode===3)&&mobile()?50:0
+ const pad=(mode===1||mode>=3)&&mobile()?50:0
  const inset=mode===3&&!mobile()?Math.min(90,available*.16):0
  const zoomLevel=Math.max(1,Math.min((available-95-pad-inset)/(r-l||1),(h-85-inset)/(t-b||1),11))
  move((l+r)/2+(pad-inset)/(2*zoomLevel),(t+b)/2,zoomLevel,smooth)
@@ -356,34 +356,46 @@ function render(profile=false){
  if(mode)modeDetails()
  else{rememberShip();details(profile)}
  list()
- $('#ship').textContent=fleet[selected][0]+' '+fleet[selected][2]
- $('#play').hidden=!!mode
- $('footer small').textContent=['生涯时间轴','按日期排列','共同战役显示舰数','按沉没日期排列'][mode]
- if(mode)$('#ship').textContent=mode===3?'沉舰 · '+grouped.length+' 艘':mode===1?(yearStart?yearLabel():'战役时间轴'):(sharedOnly?'共同':'对比')+' · '+team.size+' 艘'
+ $('#play').hidden=!!mode&&mode!==4
+ if(mode===4)warMap.update()
+ else{
+  $('footer small').textContent=['生涯时间轴','按日期排列','共同战役显示舰数','按沉没日期排列'][mode]
+  $('#ship').textContent=[
+   fleet[selected][0]+' '+fleet[selected][2],
+   yearStart?yearLabel():'战役时间轴',
+   (sharedOnly?'共同':'对比')+' · '+team.size+' 艘',
+   '沉舰 · '+grouped.length+' 艘'
+  ][mode]
+ }
  for(const id of ['#prev','#count','#next'])$(id).disabled=!events().length
  $('#count').textContent=(events().length?index+1:0)+' / '+events().length
  $('#count').setAttribute('aria-label',!events().length?'暂无记录':'查看完整时间轴，当前第 '+(index+1)+' 项，共 '+events().length+' 项')
  fleetLayout=null
- if(mode===1||mode===3)battleMap.render()
+ if(mode===1||mode>=3)battleMap.render()
  else $('#pins').innerHTML=events().map((e,i)=>{
  let p=place(i),kind=p[3]==='战役'?0:['沉没','退役','拆解'].includes(p[3])?2:1
  const level=!mode&&battleInfo[e[0]]?.importance
  const attrs=level?' data-rank="'+level+'"':''
  const style=level?'--size:'+battleDiameter(level,i===index)+'px':pinStyle(i)
  return `<button data-event="${i}"${attrs} aria-label="${e[1]} ${p[2]}" style="${style}" class="pin ${['','port','end'][kind]} ${i===index?'sel':''}" onclick="go(${i})">${level?battleIcon(level,i===index):['⚔︎','⚓︎','◆'][kind]}${badge(i)}<span>${p[2]}</span></button>`}).join('')
- nav.innerHTML=events().map((e,i)=>`<button title="${place(i)[2]}" data-event="${i}" class="${i<=index?'done':''} ${i===index?'now':''}" onclick="go(${i})">${e[1].slice(0,7)}<i></i>${mode===3?place(i)[2]:battleInfo[e[0]]?.shortName||place(i)[2]}</button>`).join('')
+ nav.innerHTML=events().map(([key,date],i)=>{
+  const name=place(i)[2],loss=mode===4&&grouped[i][3].loss
+  const label=loss?'◆ '+loss.name:mode===3?name:battleInfo[key]?.shortName||name
+  const stamp=mode===4?date.slice(5):date.slice(0,7)
+  return `<button title="${name}" aria-label="${date} ${name}" data-event="${i}" class="${i<=index?'done':''} ${i===index?'now':''}" onclick="go(${i})">${stamp}<i></i>${label}</button>`
+ }).join('')
  if(events().length)nav.scrollLeft=nav.children[index].offsetLeft-nav.offsetLeft-nav.clientWidth/2+44
  syncPhone();resize()
 }
 function choose(i,key){
  if(mobile()&&!sheetLevel)snap(1,false)
- if(mode===3)$('#query').value=''
+ if(mode>=3)$('#query').value=''
  stop();setMode(0);selected=i;index=key?events().findIndex(e=>e[0]===key):0
  $('aside').classList.remove('open');render(!key);if(key)center();else fit()
 }
 function center(){if(!events().length)return;let [x,y]=place(index);move(x,y,Math.max(destination?.s??scale,Math.min(available/88,11),mode===1?battleMap.focusScale():0))}
-function go(i){if(!events().length)return;stopYears();stop();if((mode===1||mode===3)&&mobile()&&!sheetLevel)snap(1,false);index=(i+events().length)%events().length;render();center()}
-function closeCard(){if(mobile())return snap(0);stop();card.hidden=true;resize();draw()}
+function go(i){warMap.pause();if(!events().length)return;stopYears();stop();if((mode===1||mode>=3)&&mobile()&&!sheetLevel)snap(1,false);index=(i+events().length)%events().length;render();center()}
+function closeCard(){warMap.pause();if(mobile())return snap(0);stop();card.hidden=true;resize();draw()}
 $('#prev').onclick=()=>go(index-1)
 $('#next').onclick=()=>go(index+1)
 $('#query').oninput=()=>mode===3?wreckMap.refresh():list()
@@ -393,6 +405,7 @@ $('#help').onclick=()=>$('dialog').showModal()
 $('#panel').onchange=draw
 document.addEventListener('click',e=>{if(!e.target.closest('#layers,#panel'))$('#panel').hidden=true})
 function zoom(f,x=available/2,y=project(lon,lat)[1]){
+ if(mode===4)warMap.free()
  cancelPan()
  interruptFlight()
  let s=Math.max(minScale(),Math.min(480,scale*f))
@@ -404,13 +417,14 @@ canvas.onpointerdown=e=>{if(mobile())return;interruptFlight();canvas.setPointerC
 canvas.onlostpointercapture=e=>touches.delete(e.pointerId)
 canvas.onpointermove=e=>{
  let old=touches.get(e.pointerId);if(!old)return
+ if(mode===4)warMap.free()
  interruptFlight()
  let other=[...touches.values()].find(p=>p!==old)
  if(other){let dist=p=>Math.hypot(other.clientX-p.clientX,other.clientY-p.clientY);zoom(dist(e)/Math.max(1,dist(old)),(other.offsetX+e.offsetX)/2,(other.offsetY+e.offsetY)/2)}
  else{lon=wrap(lon-(e.clientX-old.clientX)/scale);lat+=(e.clientY-old.clientY)/scale;scheduleDraw()}
  touches.set(e.pointerId,e)
 }
-;[...$('#controls').children].forEach((b,i)=>b.onclick=[()=>zoom(1.4),()=>zoom(1/1.4),center,()=>{if(mobile())freeView();fit()}][i])
+;[...$('#controls').children].forEach((b,i)=>b.onclick=[()=>zoom(1.4),()=>zoom(1/1.4),center,()=>{if(mobile()||mode===4)freeView();fit()}][i])
 window.onresize=()=>{if(mobile()!==tray.isConnected)phoneLayout();resize();draw();alignTime()}
 function openMapLink(){
  const link=location.hash.slice(1)
