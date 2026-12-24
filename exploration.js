@@ -77,7 +77,7 @@ function syncRoute(){
  $('#routeStyle').value=layers[0].checked?routeStyle:'off'
 }
 function updateLibrary(){
- $('#libraryTabs').hidden=mode===1
+ $('#libraryTabs').hidden=mode===1||mode===3
  $('#commonFilter').hidden=mode!==2
  $('#years').hidden=mode!==1
  layers[0].disabled=mode===1||mode===2&&sharedOnly

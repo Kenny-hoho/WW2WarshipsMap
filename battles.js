@@ -6,7 +6,7 @@ const battleDiameter=(level,active)=>active?42:battleSizes[level]
 // Timeline indices stay chronological even when pins are grouped.
 const battleMap=(()=>{
 
- const rank=i=>battleInfo[grouped[i][0]].importance
+ const rank=i=>mode===3?grouped[i][3].level:battleInfo[grouped[i][0]].importance
  const filter=()=>$('#battleOptions input:checked').value
  let pins=[],groups=[],layoutKey='',fleetLayers,battleLayers,dialog
  function init(){
@@ -57,9 +57,11 @@ const battleMap=(()=>{
   const root=$('#pins')
   root.innerHTML=grouped.map(([key,date],i)=>{
    const level=rank(i),active=i===index,diameter=battleDiameter(level,active)
+   const name=place(i)[2],wreck=mode===3?grouped[i][3]:null
+   const icon=wreck?'<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M4 12h10V9h3V5h2v4h3v3h6v2H4zm1 3h22l-4 5H9z" transform="rotate(22 16 16)"/><path d="M3 24q3 -3 6 0t6 0 6 0 7 0" fill="none" stroke="currentColor" stroke-width="2"/></svg>':battleIcon(level,active)
    return `<button class="pin battlePin${active?' sel':''}" data-event="${i}" data-rank="${level}"
-    aria-label="${date} ${places[key][2]}" style="--size:${diameter}px" onclick="battleMap.activate(${i})">
-    ${battleIcon(level,active)}<b hidden></b><span>${places[key][2]}</span></button>`
+    aria-label="${date} ${name}" style="--size:${diameter}px;--navy:${wreck?.color||"inherit"}" onclick="battleMap.activate(${i})">
+    ${icon}<b hidden></b><span>${name}</span></button>`
   }).join('')
   pins=Array.from(root.children,(el,i)=>{
    const [lng,lat,name]=place(i)
@@ -73,17 +75,23 @@ const battleMap=(()=>{
   const members=groups.find(g=>g.i===i)?.members
   if(!members||members.length===1)return go(i)
   hideTip()
-  dialog.innerHTML=`<button aria-label="关闭">×</button><h2 id="nearbyTitle">附近战役 · ${members.length} 场</h2>`+
+  dialog.innerHTML=`<button aria-label="关闭">×</button><h2 id="nearbyTitle">${mode===3?'附近沉舰 · '+members.length+' 艘':'附近战役 · '+members.length+' 场'}</h2>`+
    [...members].sort((a,b)=>a-b).map(n=>`<button data-pick="${n}" aria-current="${n===index}">
     <time>${grouped[n][1]}</time>${place(n)[2]}</button>`).join('')
+  // The touch that opened the dialog may generate a click over its first row.
+  if(mobile()){
+   const skip=e=>{if(e.detail)e.stopImmediatePropagation()}
+   dialog.addEventListener('click',skip,true)
+   document.addEventListener('pointerdown',()=>dialog.removeEventListener('click',skip,true),{once:true,capture:true})
+  }
   dialog.showModal()
  }
  function layout(){
-  const thresholds=levels(),choice=filter(),cluster=$('#combineBattles').checked
+  const thresholds=levels(),choice=mode===3?'all':filter(),cluster=mode===3||$('#combineBattles').checked
   const tier=thresholds.filter(t=>scale>=t).length-1
   const first=yearStart?Math.min(...pins.map(p=>p.level)):1
   const limit=choice==='auto'?Math.max(first,Math.min(tier,4)):choice==='all'?4:1
-  const names=choice==='auto'?Math.max(1,tier-1):limit
+  const names=mode===3?Math.max(0,tier-1):choice==='auto'?Math.max(1,tier-1):limit
   const period=360*scale
   const dx=(x,u)=>Math.abs(x-u-period*Math.round((x-u)/period))
   groups=[]
@@ -107,7 +115,7 @@ const battleMap=(()=>{
    const count=p.members.length
    p.badge.hidden=count===1
    if(count>1)p.badge.textContent=count
-   p.el.setAttribute('aria-label',count>1?p.name+'附近 '+count+' 场战役，点击展开':grouped[p.i][1]+' '+p.name)
+   p.el.setAttribute('aria-label',count>1?p.name+'附近 '+count+(mode===3?' 艘沉舰，点击展开':' 场战役，点击展开'):grouped[p.i][1]+' '+p.name)
    p.el.style.zIndex=p.i===index?6:5-p.level
    reserved.push([p.x,p.y,p.r,p.r])
    if(count>1)reserved.push([p.x+p.r-2,p.y-p.r+2,11,11])

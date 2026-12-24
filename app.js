@@ -108,7 +108,7 @@ function drawCoast(cx,cy){
  },140)
 }
 let selected=0,index=Math.max(0,fleet[0][6].findIndex(([key])=>key==='中')),lon=175,lat=15,scale,w,h,available,timer,anim,paused=false
-const events=()=>mode?grouped:fleet[selected][6],place=i=>places[events()[i][0]],mobile=()=>phoneQuery.matches
+const events=()=>mode?grouped:fleet[selected][6],place=i=>mode===3?grouped[i][3].point:places[events()[i][0]],mobile=()=>phoneQuery.matches
 const wrap=x=>((x+540)%360+360)%360-180
 const layers=[...document.querySelectorAll('#panel input')]
 const noise=document.createElement('canvas');noise.width=noise.height=200
@@ -159,11 +159,11 @@ function draw(){
  if(layers[2].checked){
  for(let i=-180;i<180;i+=step){let x=project(i,0)[0];c.moveTo(x,0);c.lineTo(x,h);c.fillText(Math.abs(i)+'°'+(i<0?'W':'E'),x+4,15)}
  for(let i=-90;i<=90;i+=step){let y=cy-i*scale;c.moveTo(0,y);c.lineTo(w,y);c.fillText(Math.abs(i)+'°'+(i<0?'S':'N'),5,y-4)}c.stroke()}
- if(layers[0].checked&&mode!==1&&!(mode===2&&sharedOnly))drawRoutes(c)
+ if(layers[0].checked&&mode!==3&&mode!==1&&!(mode===2&&sharedOnly))drawRoutes(c)
  else routePaths=[]
  drawTools(c)
  const boxes=viewportGuards.slice(),eventNames=new Set()
- if(mode===1)battleMap.draw(boxes,eventNames)
+ if(mode===1||mode===3)battleMap.draw(boxes,eventNames)
  else drawFleetPins(c,boxes,eventNames)
  if(layers[2].checked)boxes.push([0,0,w,18],[0,0,31,h])
  drawNames(c,boxes,eventNames)
@@ -299,6 +299,7 @@ function move(x,y,s,smooth=true){
  tick(start)
 }
 function fit(smooth=true){
+ if(!events().length)return
  resize()
  let points=events().map((_,i)=>place(i))
  if(mode===1&&(!yearStart||battleMap.filter()==='major')&&battleMap.filter()!=='all'){
@@ -315,9 +316,10 @@ function fit(smooth=true){
   if(xs[i]-xs[i-1]>360-(r-l)){l=xs[i];r=xs[i-1]+360}
  }
  const [b,t]=d3.extent(points,p=>p[1])
- const pad=mode===1&&mobile()?50:0
- const zoomLevel=Math.max(1,Math.min((available-95-pad)/(r-l||1),(h-85)/(t-b||1),11))
- move((l+r)/2+pad/(2*zoomLevel),(t+b)/2,zoomLevel,smooth)
+ const pad=(mode===1||mode===3)&&mobile()?50:0
+ const inset=mode===3&&!mobile()?Math.min(90,available*.16):0
+ const zoomLevel=Math.max(1,Math.min((available-95-pad-inset)/(r-l||1),(h-85-inset)/(t-b||1),11))
+ move((l+r)/2+(pad-inset)/(2*zoomLevel),(t+b)/2,zoomLevel,smooth)
 }
 function home(){
  resize();move(171,15,Math.min(available/137,h/91),false)
@@ -356,33 +358,35 @@ function render(profile=false){
  list()
  $('#ship').textContent=fleet[selected][0]+' '+fleet[selected][2]
  $('#play').hidden=!!mode
- $('footer small').textContent=['生涯时间轴','按日期排列','共同战役显示舰数'][mode]
- if(mode)$('#ship').textContent=mode===1?(yearStart?yearLabel():'战役时间轴'):(sharedOnly?'共同':'对比')+' · '+team.size+' 艘'
- $('#count').textContent=(index+1)+' / '+events().length
- $('#count').setAttribute('aria-label','查看完整时间轴，当前第 '+(index+1)+' 项，共 '+events().length+' 项')
+ $('footer small').textContent=['生涯时间轴','按日期排列','共同战役显示舰数','按沉没日期排列'][mode]
+ if(mode)$('#ship').textContent=mode===3?'沉舰 · '+grouped.length+' 艘':mode===1?(yearStart?yearLabel():'战役时间轴'):(sharedOnly?'共同':'对比')+' · '+team.size+' 艘'
+ for(const id of ['#prev','#count','#next'])$(id).disabled=!events().length
+ $('#count').textContent=(events().length?index+1:0)+' / '+events().length
+ $('#count').setAttribute('aria-label',!events().length?'暂无记录':'查看完整时间轴，当前第 '+(index+1)+' 项，共 '+events().length+' 项')
  fleetLayout=null
- if(mode===1)battleMap.render()
+ if(mode===1||mode===3)battleMap.render()
  else $('#pins').innerHTML=events().map((e,i)=>{
  let p=place(i),kind=p[3]==='战役'?0:['沉没','退役','拆解'].includes(p[3])?2:1
  const level=!mode&&battleInfo[e[0]]?.importance
  const attrs=level?' data-rank="'+level+'"':''
  const style=level?'--size:'+battleDiameter(level,i===index)+'px':pinStyle(i)
  return `<button data-event="${i}"${attrs} aria-label="${e[1]} ${p[2]}" style="${style}" class="pin ${['','port','end'][kind]} ${i===index?'sel':''}" onclick="go(${i})">${level?battleIcon(level,i===index):['⚔︎','⚓︎','◆'][kind]}${badge(i)}<span>${p[2]}</span></button>`}).join('')
- nav.innerHTML=events().map((e,i)=>`<button title="${place(i)[2]}" data-event="${i}" class="${i<=index?'done':''} ${i===index?'now':''}" onclick="go(${i})">${e[1].slice(0,7)}<i></i>${battleInfo[e[0]]?.shortName||place(i)[2]}</button>`).join('')
- nav.scrollLeft=nav.children[index].offsetLeft-nav.offsetLeft-nav.clientWidth/2+44
+ nav.innerHTML=events().map((e,i)=>`<button title="${place(i)[2]}" data-event="${i}" class="${i<=index?'done':''} ${i===index?'now':''}" onclick="go(${i})">${e[1].slice(0,7)}<i></i>${mode===3?place(i)[2]:battleInfo[e[0]]?.shortName||place(i)[2]}</button>`).join('')
+ if(events().length)nav.scrollLeft=nav.children[index].offsetLeft-nav.offsetLeft-nav.clientWidth/2+44
  syncPhone();resize()
 }
 function choose(i,key){
  if(mobile()&&!sheetLevel)snap(1,false)
+ if(mode===3)$('#query').value=''
  stop();setMode(0);selected=i;index=key?events().findIndex(e=>e[0]===key):0
  $('aside').classList.remove('open');render(!key);if(key)center();else fit()
 }
-function center(){let [x,y]=place(index);move(x,y,Math.max(destination?.s??scale,Math.min(available/88,11),mode===1?battleMap.focusScale():0))}
-function go(i){stopYears();stop();if(mode===1&&mobile()&&!sheetLevel)snap(1,false);index=(i+events().length)%events().length;render();center()}
+function center(){if(!events().length)return;let [x,y]=place(index);move(x,y,Math.max(destination?.s??scale,Math.min(available/88,11),mode===1?battleMap.focusScale():0))}
+function go(i){if(!events().length)return;stopYears();stop();if((mode===1||mode===3)&&mobile()&&!sheetLevel)snap(1,false);index=(i+events().length)%events().length;render();center()}
 function closeCard(){if(mobile())return snap(0);stop();card.hidden=true;resize();draw()}
 $('#prev').onclick=()=>go(index-1)
 $('#next').onclick=()=>go(index+1)
-$('#query').oninput=list
+$('#query').oninput=()=>mode===3?wreckMap.refresh():list()
 $('#menu').onclick=()=>$('aside').classList.toggle('open')
 $('#layers').onclick=()=>$('#panel').hidden=!$('#panel').hidden
 $('#help').onclick=()=>$('dialog').showModal()

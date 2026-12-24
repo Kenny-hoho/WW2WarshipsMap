@@ -23,6 +23,12 @@ try{
  for(const f of files)fs.unlinkSync(file(f))
  run('build')
  const before=fs.readFileSync(file('data.js'),'utf8')
+ const losses=JSON.parse(fs.readFileSync(file('data/wrecks.json'),'utf8'))
+ batch({wrecks:[losses[0]]});run('preview','重复 ID')
+ const invalid=losses.map((w,i)=>i?w:{...w,date:'1941.01.01'})
+ fs.writeFileSync(file('data/wrecks.json'),JSON.stringify(invalid))
+ run('build','沉舰与舰历末条记录不符')
+ fs.writeFileSync(file('data/wrecks.json'),JSON.stringify(losses))
  const bad=structuredClone(ships)
  bad[1].events[0].date='1939.02.29'
  batch({ships:bad});run('import','无效日期')

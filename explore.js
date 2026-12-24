@@ -16,14 +16,15 @@ function setMode(next){
  $('#query').placeholder=mode===1?'战役、军舰或年份':'舰名、舷号、舰级或战役'
  $('#panel input').disabled=mode===1
  $('#legend').innerHTML=mode===2?'数字为共同参战舰数 · 各色虚线为示意航线':mode===1?'⚔︎　标记大小表示战役等级 · 数字表示附近战役数':'<i>⚓︎</i>建造 / 驻泊　<i>⚔︎</i>战役　<i>◆</i>退役 / 沉没　<span>┄┄</span> 示意航线'
+ wreckMap.sync()
 }
 function switchMode(next){
  if(next===mode)return
  if(mobile())snap(1,false)
- const key=events()[index][0]
+ const key=events()[index]?.[0]
  $('#query').value=''
  if(!next){
-  const ids=shipsAt(index)
+  const ids=key?shipsAt(index):[selected]
   choose(ids.includes(selected)?selected:ids[0],key);return
  }
  stop()
@@ -31,6 +32,7 @@ function switchMode(next){
  setMode(next);rebuild(key)
 }
 function rebuild(key,show=true){
+ if(mode===3)return wreckMap.build(key,show)
  const rows=new Map()
  for(const id of mode===1?fleet.keys():team){
   for(const [k,date] of fleet[id][6]){
@@ -82,6 +84,7 @@ function battleList(terms){
  $('#list').innerHTML=rows.join('')||'未找到匹配记录'
 }
 function modeDetails(){
+ if(mode===3)return wreckMap.details()
  const [key,date,ids]=grouped[index],p=places[key]
  card.hidden=false
  const type=mode===2&&ids.length>1?'共同战役':p[3]

@@ -58,7 +58,7 @@ function preview(el){
  if(el.hasAttribute('data-event')){
   const i=+el.dataset.event
   ids=shipsAt(i);rows=[i]
-  body='<b>'+place(i)[2]+'</b>　'+events()[i][1]+'<br>'+namesAt(i)
+  body='<b>'+place(i)[2]+'</b>　'+events()[i][1]+'<br>'+(mode===3?grouped[i][3].sea+' · '+grouped[i][3].cause:namesAt(i))
  }else{
   const id=+el.dataset.ship
   ids=[id];hoverShip=id
