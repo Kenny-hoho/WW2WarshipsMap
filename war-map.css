@@ -75,17 +75,27 @@ body[data-mode="4"] #legend i:nth-child(2){color:#8fc9df}
 .warDate{display:none;font:600 17px/1 Georgia,serif;font-variant-numeric:tabular-nums;color:#f6ce8e;letter-spacing:1px;white-space:nowrap;pointer-events:none}
 body[data-mode]:not([data-mode="2"]) main>.warDate{display:block;position:absolute;z-index:1;left:var(--war-center,50%);transform:translateX(-50%);top:14px;border:1px solid #e6c18255;border-radius:5px;background:#091b29ed;padding:10px 16px}
 @media(max-width:740px) and (orientation:portrait){
- body[data-mode]:not([data-mode="2"]) main>.warDate,body[data-mode]:not([data-mode="2"]) #coords{display:none}
- body[data-mode]:not([data-mode="2"]) #readout .warDate{display:block;font-size:15px;padding-inline:6px}
+ body:is([data-mode="0"],[data-mode="3"],[data-mode="4"]) main>.warDate,body:is([data-mode="0"],[data-mode="3"],[data-mode="4"]) #coords{display:none}
+ body:is([data-mode="0"],[data-mode="3"],[data-mode="4"]) #readout .warDate{display:block;font-size:15px;padding-inline:6px}
 }
 @media(orientation:landscape) and (max-height:550px){
  body[data-mode]:not([data-mode="2"]) main>.warDate{font-size:14px;padding:8px 10px;top:9px}
 }
 
 body[data-mode] .warDate:empty{display:none!important}
-body[data-mode="1"] #readout .warDate.range{font-size:clamp(12px,3.6vw,15px);letter-spacing:0;padding:0}
 @media(max-width:740px) and (orientation:portrait){
- body[data-mode="1"] #readout{max-width:calc(100% - 62px);padding-inline:6px;gap:6px}
+ body[data-mode="1"] main>.warDate{
+  top:11px;font-size:clamp(13px,3.8vw,16px);letter-spacing:0;padding:9px 10px
+ }
+ body[data-mode="1"] #readout{
+  left:9px;top:calc(var(--rail-height,var(--map-height)) - 44px);
+  padding-inline:8px;gap:9px;opacity:var(--rail-alpha,1)
+ }
+ body[data-mode="1"] main:has(#tray[data-level="2"]:not(.moving)) #readout{opacity:0;visibility:hidden}
+ body[data-mode="1"] main:has(#tray.moving) #readout{pointer-events:none}
+ @media(max-width:359px){
+  body[data-mode="1"] #readout{font-size:10px;gap:6px;padding-inline:6px}
+ }
  body[data-mode="1"] #scaleBar{flex:none}
 }
 @media(orientation:landscape) and (max-height:550px){
