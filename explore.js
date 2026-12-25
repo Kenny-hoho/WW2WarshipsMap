@@ -219,7 +219,7 @@ const mapDate=(()=>{
  const day=86400000
  let displays,lastDay
  function init(){
-  const stamp='<time class="warDate" aria-label="地图日期"></time>'
+  const stamp='<span class="warDate"></span>'
   $('#readout').insertAdjacentHTML('beforeend',stamp)
   main.insertAdjacentHTML('afterbegin',stamp)
   displays=document.querySelectorAll('.warDate')
@@ -230,7 +230,8 @@ const mapDate=(()=>{
   lastDay=current
   const iso=new Date(current*day).toISOString().slice(0,10)
   for(const el of displays){
-   el.dateTime=iso
+   el.classList.remove('range')
+   el.removeAttribute('title')
    el.textContent=iso.replaceAll('-','.')
   }
  }
@@ -239,7 +240,20 @@ const mapDate=(()=>{
   const log=dates[selected],from=log[index],to=log[index+1]??from
   show(from+(to-from)*fraction)
  }
- return {init,show,career}
+ function selection(){
+  lastDay=undefined
+  const row=grouped[index]
+  const battle=mode===1&&row?battleInfo[row[0]]:null
+  const period=battle?.detail||battle?.period
+  const start=period?.start||row?.[1],end=period?.end||start
+  for(const el of displays){
+   const compact=el.parentElement.id==='readout'&&start?.slice(0,4)===end?.slice(0,4)
+   el.textContent=!start?'':start===end?start:start+' – '+(compact?end.slice(5):end)
+   el.classList.toggle('range',start!==end)
+   el.title=!start?'':mode===3?'沉没日期':period?'战役时段':'战役记录日'
+  }
+ }
+ return {init,show,career,selection}
 })()
 let playbackSpeed=1,following=true
 function playbackUI(){

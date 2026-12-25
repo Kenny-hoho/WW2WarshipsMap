@@ -30,7 +30,12 @@
     "location": "东",
     "date": "1942.08.24",
     "background": "日军向瓜达尔卡纳尔岛运送增援部队，美日航母编队在所罗门群岛以东交战。双方搜索机报告的时间差决定了空袭顺序。",
-    "importance": 2
+    "importance": 2,
+    "period": {
+      "start": "1942.08.23",
+      "end": "1942.08.25",
+      "source": "https://www.combinedfleet.com/battles/Solomon_Islands"
+    }
   },
   {
     "id": "圣",
@@ -38,7 +43,12 @@
     "location": "圣",
     "date": "1942.10.26",
     "background": "围绕瓜岛机场的争夺进入新一轮攻防。美军两艘航母与日军航母机群在圣克鲁斯群岛附近相互出击。",
-    "importance": 2
+    "importance": 2,
+    "period": {
+      "start": "1942.10.25",
+      "end": "1942.10.27",
+      "source": "https://www.combinedfleet.com/battles/Solomon_Islands"
+    }
   },
   {
     "id": "马",
@@ -134,7 +144,11 @@
     "location": "锡",
     "date": "1942.04.05",
     "background": "日军航母编队突入印度洋，4 月 5 日袭击科伦坡，9 日转攻亭可马里。地图以第一次空袭的目标代表整段作战。",
-    "importance": 2
+    "importance": 2,
+    "period": {
+      "start": "1942.04.05",
+      "end": "1942.04.09"
+    }
   },
   {
     "id": "群袭",
@@ -186,7 +200,12 @@
     "location": "瓜登",
     "background": "美军在瓜达尔卡纳尔岛和图拉吉一带登陆，航母提供空中掩护。",
     "shortName": "瓜岛登陆",
-    "importance": 2
+    "importance": 2,
+    "period": {
+      "start": "1942.08.07",
+      "end": "1942.08.09",
+      "source": "https://www.marines.mil/Portals/1/Publications/History%20of%20the%20U.S.%20Marine%20Corps%20in%20WWII%20Vol%20I%20-%20Pearl%20Harbor%20to%20Guadacanal%20%20PCN%2019000262400_3.pdf#page=21"
+    }
   },
   {
     "id": "布因",
@@ -219,7 +238,11 @@
     "date": "1944.02.17",
     "location": "特鲁",
     "background": "美军快速航母编队连续两天攻击特鲁克环礁的机场、舰船和后勤设施。",
-    "importance": 3
+    "importance": 3,
+    "period": {
+      "start": "1944.02.17",
+      "end": "1944.02.18"
+    }
   },
   {
     "id": "硫黄",
@@ -227,7 +250,12 @@
     "date": "1945.02.19",
     "location": "硫黄",
     "background": "美军登陆硫磺岛，航母机群在登陆场上空执行掩护和对地支援。",
-    "importance": 2
+    "importance": 2,
+    "period": {
+      "start": "1945.02.19",
+      "end": "1945.03.26",
+      "source": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1945/battle-of-iwo-jima.html"
+    }
   },
   {
     "id": "威攻",
@@ -236,7 +264,12 @@
     "location": "威攻",
     "background": "首次登陆受挫后，日军从珍珠港返航的编队中抽调两艘航母，为第二次登陆提供航空支援。",
     "shortName": "进攻威克岛",
-    "importance": 3
+    "importance": 3,
+    "period": {
+      "start": "1941.12.08",
+      "end": "1941.12.23",
+      "source": "https://www.ibiblio.org/hyperwar/USN/ships/dafs/BattleStars.html"
+    }
   },
   {
     "id": "拉包",
@@ -286,7 +319,12 @@
     "location": "火炬",
     "date": "1942.11.08",
     "background": "盟军在法属北非多地登陆。这里标记“火炬”行动的西部战区，航母机群负责压制摩洛哥的机场和海岸防御。",
-    "importance": 2
+    "importance": 2,
+    "period": {
+      "start": "1942.11.08",
+      "end": "1942.11.11",
+      "source": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1942/operation-torch.html"
+    }
   },
   {
     "id": "领袖",
@@ -353,7 +391,11 @@
     "location": "吴七",
     "date": "1945.07.24",
     "background": "美军第 38 特混舰队在 7 月 24 日和 28 日两次集中攻击吴港一带，目标包括已伪装、缺少燃料的停泊舰艇。",
-    "importance": 3
+    "importance": 3,
+    "period": {
+      "start": "1945.07.24",
+      "end": "1945.07.28"
+    }
   },
   {
     "id": "达沃",
@@ -369,7 +411,11 @@
     "location": "荷港",
     "date": "1942.06.03",
     "background": "日军北方部队出动两艘航母，连续两天空袭阿留申群岛东部的美军基地。浓雾和低云打乱了机群编队。",
-    "importance": 3
+    "importance": 3,
+    "period": {
+      "start": "1942.06.03",
+      "end": "1942.06.04"
+    }
   },
   {
     "id": "八丈",
@@ -396,7 +442,12 @@
     "date": "1943.11.20",
     "background": "美军进攻塔拉瓦和马金，航母机群负责压制岸防并拦截从马绍尔群岛飞来的日机。",
     "shortName": "塔拉瓦登陆",
-    "importance": 2
+    "importance": 2,
+    "period": {
+      "start": "1943.11.20",
+      "end": "1943.11.23",
+      "source": "https://www.history.navy.mil/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1943/tarawa.html"
+    }
   },
   {
     "id": "夸登",
@@ -404,7 +455,12 @@
     "location": "夸登",
     "date": "1944.01.31",
     "background": "快速航母在登陆前后压制马绍尔群岛多座机场，掩护陆军和海军陆战队夺取夸贾林环礁。",
-    "importance": 3
+    "importance": 3,
+    "period": {
+      "start": "1944.01.31",
+      "end": "1944.02.03",
+      "source": "https://www.stamfordhistory.org/ww2_kwajalein.htm"
+    }
   },
   {
     "id": "帕劳",
@@ -412,7 +468,12 @@
     "location": "帕劳",
     "date": "1944.03.30",
     "background": "美军航母舰载机突袭帕劳群岛的锚地、机场和航道，削弱日军对新几内亚方向的增援能力。",
-    "importance": 3
+    "importance": 3,
+    "period": {
+      "start": "1944.03.30",
+      "end": "1944.04.01",
+      "source": "https://www.ussboston.org/Awards/Boston_Ribbons_Long_Version.pdf#page=9"
+    }
   },
   {
     "id": "塞登",
@@ -420,7 +481,12 @@
     "location": "塞登",
     "date": "1944.06.15",
     "background": "美军在马里亚纳群岛建立滩头阵地，快速航母先袭击机场，随后转向西面迎击日本机动舰队。",
-    "importance": 2
+    "importance": 2,
+    "period": {
+      "start": "1944.06.15",
+      "end": "1944.07.09",
+      "source": "https://www.history.navy.mil/content/history/nhhc/research/histories/ship-histories/danfs/s/south-dakota-ii-bb57-1943-44.html"
+    }
   },
   {
     "id": "父岛",
@@ -453,7 +519,12 @@
     "location": "南海",
     "date": "1945.01.12",
     "background": "美军第三舰队进入南海，打击沿岸港口、机场及日军海上运输线。图标位于越南金兰湾附近。",
-    "importance": 3
+    "importance": 3,
+    "period": {
+      "start": "1945.01.10",
+      "end": "1945.01.20",
+      "source": "https://www.history.navy.mil/research/library/biographical-files/modern-biographical-files-ndl/modern-bios-j/joy-charles-turner0.html"
+    }
   },
   {
     "id": "本土",
@@ -461,7 +532,12 @@
     "location": "本土",
     "date": "1945.02.16",
     "background": "为掩护硫磺岛登陆，美军快速航母在恶劣天气下接近日本本州，突袭关东地区的航空设施。",
-    "importance": 3
+    "importance": 3,
+    "period": {
+      "start": "1945.02.16",
+      "end": "1945.02.17",
+      "source": "https://www.history.navy.mil/content/history/nhhc/browse-by-topic/wars-conflicts-and-operations/world-war-ii/1945/battle-of-okinawa/antiaircraft-problem.html"
+    }
   },
   {
     "id": "九州",
@@ -469,7 +545,12 @@
     "location": "九州",
     "date": "1945.03.18",
     "background": "冲绳登陆前，美军航母机群攻击日本九州的航空基地，日军向外海舰队发起反击。",
-    "importance": 3
+    "importance": 3,
+    "period": {
+      "start": "1945.03.18",
+      "end": "1945.03.19",
+      "source": "https://navgunschl2.sakura.ne.jp/tenji/USSBS_Pac/CampaignsOfPacificWar_USSBS.pdf#page=349"
+    }
   },
   {
     "id": "孟",
@@ -511,7 +592,12 @@
     "location": "维",
     "date": "1943.10.05",
     "background": "美军航母编队连续两天攻击威克岛机场、岸炮阵地及停泊船只，演练多艘新航母协同出击。",
-    "importance": 4
+    "importance": 4,
+    "period": {
+      "start": "1943.10.05",
+      "end": "1943.10.06",
+      "source": "https://www.ibiblio.org/hyperwar/USN/ships/dafs/BattleStars.html"
+    }
   },
   {
     "id": "拉二",
@@ -528,7 +614,12 @@
     "date": "1944.04.29",
     "background": "美军结束对新几内亚北岸登陆的支援后，再次攻击特鲁克基地，压制尚能使用的机场。",
     "shortName": "再袭特鲁克",
-    "importance": 3
+    "importance": 3,
+    "period": {
+      "start": "1944.04.29",
+      "end": "1944.04.30",
+      "source": "https://www.govinfo.gov/content/pkg/GOVPUB-D208_200-PURL-gpo145086/pdf/GOVPUB-D208_200-PURL-gpo145086.pdf#page=217"
+    }
   },
   {
     "id": "埃登",
@@ -536,7 +627,12 @@
     "location": "埃登",
     "date": "1944.02.17",
     "background": "美军进攻马绍尔群岛西北部的环礁，部分航母直接掩护登陆，另一些航母突袭特鲁克以阻断日军增援。",
-    "importance": 3
+    "importance": 3,
+    "period": {
+      "start": "1944.02.17",
+      "end": "1944.02.23",
+      "source": "https://www.stamfordhistory.org/ww2_eniwetok.htm"
+    }
   },
   {
     "id": "荷兰",
@@ -553,7 +649,12 @@
     "date": "1944.06.15",
     "background": "美军分出一支航母群袭击硫磺岛和父岛，拦截准备增援马里亚纳群岛的飞机。",
     "shortName": "小笠原空袭",
-    "importance": 4
+    "importance": 4,
+    "period": {
+      "start": "1944.06.15",
+      "end": "1944.06.16",
+      "source": "https://www.ussboston.org/Awards/Boston_Ribbons_Long_Version.pdf#page=9"
+    }
   },
   {
     "id": "北日",
@@ -562,7 +663,12 @@
     "date": "1945.07.10",
     "background": "美英航母部队在战争结束前连续攻击本州、北海道和濑户内海的机场、舰船与交通设施。",
     "shortName": "本土空袭",
-    "importance": 3
+    "importance": 3,
+    "period": {
+      "start": "1945.07.10",
+      "end": "1945.08.15",
+      "source": "https://www.ibiblio.org/hyperwar/USN/ships/dafs/BattleStars.html"
+    }
   },
   {
     "id": "威三",

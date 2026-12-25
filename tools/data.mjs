@@ -69,6 +69,12 @@ for(const b of battles.values()){
  const p=ref(locations,b.location)
  assert(!places[b.id],'战役和非战役事件 ID 冲突 '+b.id)
  date(b.date)
+ if(b.period){
+  const {start,end,source}=b.period
+  date(start);date(end)
+  if(source)url(source)
+  assert(!b.detail&&start<=b.date&&b.date<=end,b.id+' 战役时段冲突或代表日越界')
+ }
  if(b.detail){
   const {start,end,source}=b.detail
   date(start);date(end);url(source)

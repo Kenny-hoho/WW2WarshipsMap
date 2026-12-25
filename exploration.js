@@ -185,7 +185,8 @@ function restoreSettings(state){
 
 function describeBattle(key,date,ids){
  const battle=battleInfo[key],detail=battle?.detail,p=places[key]
- const span=detail&&detail.start!==detail.end?detail.start+' — '+detail.end:date
+ const period=detail||battle?.period
+ const span=period&&period.start!==period.end?period.start+' — '+period.end:date
  const byNavy=groupShips(ids,'country')
  const participants=[...byNavy.values()].map(members=>{
   const navy=catalog[members[0]].navy
@@ -201,12 +202,13 @@ function describeBattle(key,date,ids){
   }).join('')
   return (battle?'<h3>'+navy+' · 作战表现</h3>':'')+entries
  }).join('')
- return `<h2>${p[2]}</h2><em>${battle&&!detail?'代表日 · ':''}${span}　·　${coordinate(p)}</em>
+ return `<h2>${p[2]}</h2><em>${battle&&!period?'代表日 · ':''}${span}　·　${coordinate(p)}</em>
  ${detail?'<div class="battleResult"><b>战役结果</b>'+detail.result+'</div>':''}
  ${battle?.background?'<h3>战役背景</h3><p>'+battle.background+'</p>':''}
  ${detail?'<h3>战役经过</h3><p>'+detail.course+'</p><h3>战役影响</h3><p>'+detail.impact+'</p>':''}
  ${battle?'<h3>'+(mode===2?'所选参战军舰':'已收录参战军舰')+'</h3><small>仅列出'+(mode===2?'当前对比中':'本站')+'有相关记录的军舰，非实际参战总数。</small>'+participants:''}
  ${records}
+ ${mode===1&&battle?.period?.source?'<a class="battleSource" target="_blank" rel="noopener" href="'+battle.period.source+'">战役日期参考 ↗</a>':''}
  ${detail?'<h3>战役史料</h3><a class="battleSource" target="_blank" rel="noopener" href="'+detail.source+'">美国海军历史与遗产司令部 ↗</a>':''}`
 }
 function setupExploration(){

@@ -121,7 +121,7 @@ function resize(){
  w=side&&sheetLevel===1?tray.offsetLeft:main.clientWidth
  h=phone?(side&&sheetLevel!==0?main.clientHeight:sheetMapHeight||Math.max(120,tray.offsetTop)):$('footer').offsetTop
  available=w-(card.hidden||mobile()?0:card.offsetWidth+25)
- if(!mode||mode===4)main.style.setProperty('--war-center',available/2+'px')
+ if(mode!==2)main.style.setProperty('--war-center',available/2+'px')
  if(mobile()){main.style.setProperty("--map-height",h+"px");main.style.setProperty("--map-width",w+"px")}
  updateGuards()
  let r=Math.min(devicePixelRatio,2)
@@ -359,6 +359,7 @@ function render(profile=false){
  list()
  $('#play').hidden=!!mode&&mode!==4
  if(!mode)mapDate.career()
+ if(mode===1||mode===3)mapDate.selection()
  if(mode===4)warMap.update()
  else{
   $('footer small').textContent=['生涯时间轴','按日期排列','共同战役显示舰数','按沉没日期排列'][mode]
